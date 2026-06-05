@@ -5,6 +5,7 @@ frontend/node_modules/
 
 # Environment Variables
 backend/.env
+frontend/.env.local
 
 # Next.js
 frontend/.next/
@@ -12,3 +13,7 @@ frontend/.next/
 # Git folders (if keeping monorepo)
 backend/.git/
 frontend/.git/
+
+# VSCode settings
+frontend/.vscode/
+backend/.vscode/

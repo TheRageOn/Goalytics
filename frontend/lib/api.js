@@ -1,0 +1,123 @@
+// API base URL - update this when deploying
+const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5000/api';
+
+/**
+ * Register a new user
+ * @param {Object} userData - User registration data
+ * @param {string} userData.fullName - User's full name
+ * @param {string} userData.email - User's email
+ * @param {string} userData.gender - User's gender (male/female/other)
+ * @param {string} userData.password - User's password
+ * @returns {Promise<Object>} Response with user data and token
+ */
+export async function registerUser(userData) {
+  const response = await fetch(`${API_BASE_URL}/auth/register`, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+    },
+    body: JSON.stringify(userData),
+  });
+
+  const data = await response.json();
+
+  if (!response.ok) {
+    throw new Error(data.message || 'Registration failed');
+  }
+
+  return data;
+}
+
+/**
+ * Login user
+ * @param {Object} credentials - Login credentials
+ * @param {string} credentials.email - User's email
+ * @param {string} credentials.password - User's password
+ * @returns {Promise<Object>} Response with user data and token
+ */
+export async function loginUser(credentials) {
+  const response = await fetch(`${API_BASE_URL}/auth/login`, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+    },
+    body: JSON.stringify(credentials),
+  });
+
+  const data = await response.json();
+
+  if (!response.ok) {
+    throw new Error(data.message || 'Login failed');
+  }
+
+  return data;
+}
+
+/**
+ * Save auth token to localStorage
+ * @param {string} token - JWT token
+ */
+export function saveToken(token) {
+  if (typeof window !== 'undefined') {
+    localStorage.setItem('authToken', token);
+  }
+}
+
+/**
+ * Get auth token from localStorage
+ * @returns {string|null} JWT token or null
+ */
+export function getToken() {
+  if (typeof window !== 'undefined') {
+    return localStorage.getItem('authToken');
+  }
+  return null;
+}
+
+/**
+ * Remove auth token from localStorage
+ */
+export function removeToken() {
+  if (typeof window !== 'undefined') {
+    localStorage.removeItem('authToken');
+  }
+}
+
+/**
+ * Save user data to localStorage
+ * @param {Object} user - User data
+ */
+export function saveUser(user) {
+  if (typeof window !== 'undefined') {
+    localStorage.setItem('user', JSON.stringify(user));
+  }
+}
+
+/**
+ * Get user data from localStorage
+ * @returns {Object|null} User data or null
+ */
+export function getUser() {
+  if (typeof window !== 'undefined') {
+    const user = localStorage.getItem('user');
+    return user ? JSON.parse(user) : null;
+  }
+  return null;
+}
+
+/**
+ * Remove user data from localStorage
+ */
+export function removeUser() {
+  if (typeof window !== 'undefined') {
+    localStorage.removeItem('user');
+  }
+}
+
+/**
+ * Logout user - clear all auth data
+ */
+export function logout() {
+  removeToken();
+  removeUser();
+}
