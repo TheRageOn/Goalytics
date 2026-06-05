@@ -23,6 +23,7 @@ app.use(express.json());
 // routes
 
 app.use("/api/auth", require("./routes/authRoutes"));
+app.use("/api/matches", require("./routes/matchRoutes"));
 
 const PORT = process.env.PORT || 5000;
 
