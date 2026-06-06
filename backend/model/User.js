@@ -24,6 +24,12 @@ const userSchema = new mongoose.Schema(
       required: true,
     },
 
+    role: {
+      type: String,
+      enum: ["Admin", "User"],
+      default: "User",
+    },
+
     totalPoints: {
       type: Number,
       default: 0,

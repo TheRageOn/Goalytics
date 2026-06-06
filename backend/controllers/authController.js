@@ -19,7 +19,8 @@ exports.register = async (req, res) => {
 // LOGIN CONTROLLER
 exports.login = async (req, res) => {
   try {
-    // Pass credentials to the service layer
+    // Pass credentials to the service layer. Admin login is handled in the
+    // service using ADMIN_EMAIL and ADMIN_PASSWORD from .env.
     const result = await authService.loginUser(req.body);
 
     // Send back the success response

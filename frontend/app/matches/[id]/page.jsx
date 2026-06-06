@@ -135,6 +135,14 @@ export default function MatchDetailPage() {
     })();
   }, [match]);
 
+  useEffect(() => {
+    if (message.type !== "success" || !message.text) return;
+    const timeout = setTimeout(() => {
+      setMessage({ text: "", type: "" });
+    }, 2500);
+    return () => clearTimeout(timeout);
+  }, [message]);
+
   const isPredictable = () => {
     if (!match) return false;
     return (

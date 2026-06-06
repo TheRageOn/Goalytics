@@ -7,6 +7,16 @@ import Navbar from "@/components/NavBar";
 import { fetchMatches, getToken, getUser, createPrediction } from "@/lib/api";
 
 const PAGE_SIZE = 10;
+const STAGE_OPTIONS = [
+  "All Stages",
+  "Group Stage",
+  "Round of 32",
+  "Round of 16",
+  "Quarter final",
+  "Semi Final",
+  "Third Place",
+  "Final",
+];
 
 function formatDate(dateString) {
   return new Date(dateString).toLocaleString("en-US", {
@@ -34,6 +44,7 @@ export default function Matches() {
   const [page, setPage] = useState(1);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  const [selectedStage, setSelectedStage] = useState("All Stages");
 
   useEffect(() => {
     const token = getToken();
@@ -61,12 +72,19 @@ export default function Matches() {
     loadMatches();
   }, [router]);
 
-  const totalPages = Math.max(1, Math.ceil(matches.length / PAGE_SIZE));
+  const filteredMatches = useMemo(() => {
+    if (selectedStage === "All Stages") {
+      return matches;
+    }
+    return matches.filter((match) => match.stage === selectedStage);
+  }, [matches, selectedStage]);
+
+  const totalPages = Math.max(1, Math.ceil(filteredMatches.length / PAGE_SIZE));
 
   const currentMatches = useMemo(() => {
     const start = (page - 1) * PAGE_SIZE;
-    return matches.slice(start, start + PAGE_SIZE);
-  }, [matches, page]);
+    return filteredMatches.slice(start, start + PAGE_SIZE);
+  }, [filteredMatches, page]);
 
   function MatchCard({ match, isOpen, onToggle }) {
     const [submitting, setSubmitting] = useState(false);
@@ -150,6 +168,9 @@ export default function Matches() {
             <div className="text-gray-300 mb-2">vs</div>
             <div className="text-sm text-gray-300">
               {formatDate(match.matchDate)}
+            </div>
+            <div className="text-xs uppercase tracking-[0.2em] text-gray-400 mt-2">
+              {match.stage || "Unknown Stage"}
             </div>
             <div className="mt-3">
               <button
@@ -280,6 +301,30 @@ export default function Matches() {
           </p>
         </motion.section>
 
+        <div className="mb-8 flex flex-col gap-4 md:flex-row md:items-center md:justify-end">
+          <div className="flex items-center gap-3 md:ml-auto">
+            <label className="text-sm text-gray-300">Stage</label>
+            <select
+              value={selectedStage}
+              onChange={(e) => {
+                setSelectedStage(e.target.value);
+                setPage(1);
+              }}
+              className="rounded-full bg-white/5 px-4 py-2 text-sm text-white border border-white/10 focus:outline-none focus:ring-2 focus:ring-green-400"
+            >
+              {STAGE_OPTIONS.map((stage) => (
+                <option
+                  key={stage}
+                  value={stage}
+                  className="bg-[#050816] text-white"
+                >
+                  {stage}
+                </option>
+              ))}
+            </select>
+          </div>
+        </div>
+
         {loading ? (
           <div className="rounded-3xl border border-white/10 bg-white/5 p-12 text-center text-gray-300">
             Loading matches...
@@ -298,7 +343,8 @@ export default function Matches() {
 
             <div className="flex flex-col gap-3 items-center justify-between rounded-3xl border border-white/10 bg-white/5 px-5 py-4 md:flex-row">
               <p className="text-sm text-gray-400">
-                Showing {currentMatches.length} of {matches.length} matches
+                Showing {currentMatches.length} of {filteredMatches.length}{" "}
+                matches
               </p>
               <div className="flex items-center gap-2">
                 <button

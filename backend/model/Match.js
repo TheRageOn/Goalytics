@@ -42,6 +42,20 @@ const matchSchema = new mongoose.Schema(
       required: true,
     },
 
+    stage: {
+      type: String,
+      enum: [
+        "Group Stage",
+        "Round of 32",
+        "Round of 16",
+        "Quarter final",
+        "Semi Final",
+        "Third Place",
+        "Final",
+      ],
+      default: "Group Stage",
+    },
+
     homeScore: {
       type: Number,
       default: null,
