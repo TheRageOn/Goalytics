@@ -1,5 +1,6 @@
 // API base URL - update this when deploying
-const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5000/api';
+const API_BASE_URL =
+  process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000/api";
 
 /**
  * Register a new user
@@ -12,9 +13,9 @@ const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5000/a
  */
 export async function registerUser(userData) {
   const response = await fetch(`${API_BASE_URL}/auth/register`, {
-    method: 'POST',
+    method: "POST",
     headers: {
-      'Content-Type': 'application/json',
+      "Content-Type": "application/json",
     },
     body: JSON.stringify(userData),
   });
@@ -22,7 +23,7 @@ export async function registerUser(userData) {
   const data = await response.json();
 
   if (!response.ok) {
-    throw new Error(data.message || 'Registration failed');
+    throw new Error(data.message || "Registration failed");
   }
 
   return data;
@@ -37,9 +38,9 @@ export async function registerUser(userData) {
  */
 export async function loginUser(credentials) {
   const response = await fetch(`${API_BASE_URL}/auth/login`, {
-    method: 'POST',
+    method: "POST",
     headers: {
-      'Content-Type': 'application/json',
+      "Content-Type": "application/json",
     },
     body: JSON.stringify(credentials),
   });
@@ -47,7 +48,7 @@ export async function loginUser(credentials) {
   const data = await response.json();
 
   if (!response.ok) {
-    throw new Error(data.message || 'Login failed');
+    throw new Error(data.message || "Login failed");
   }
 
   return data;
@@ -58,8 +59,8 @@ export async function loginUser(credentials) {
  * @param {string} token - JWT token
  */
 export function saveToken(token) {
-  if (typeof window !== 'undefined') {
-    localStorage.setItem('authToken', token);
+  if (typeof window !== "undefined") {
+    localStorage.setItem("authToken", token);
   }
 }
 
@@ -68,8 +69,8 @@ export function saveToken(token) {
  * @returns {string|null} JWT token or null
  */
 export function getToken() {
-  if (typeof window !== 'undefined') {
-    return localStorage.getItem('authToken');
+  if (typeof window !== "undefined") {
+    return localStorage.getItem("authToken");
   }
   return null;
 }
@@ -78,8 +79,8 @@ export function getToken() {
  * Remove auth token from localStorage
  */
 export function removeToken() {
-  if (typeof window !== 'undefined') {
-    localStorage.removeItem('authToken');
+  if (typeof window !== "undefined") {
+    localStorage.removeItem("authToken");
   }
 }
 
@@ -88,8 +89,8 @@ export function removeToken() {
  * @param {Object} user - User data
  */
 export function saveUser(user) {
-  if (typeof window !== 'undefined') {
-    localStorage.setItem('user', JSON.stringify(user));
+  if (typeof window !== "undefined") {
+    localStorage.setItem("user", JSON.stringify(user));
   }
 }
 
@@ -98,8 +99,8 @@ export function saveUser(user) {
  * @returns {Object|null} User data or null
  */
 export function getUser() {
-  if (typeof window !== 'undefined') {
-    const user = localStorage.getItem('user');
+  if (typeof window !== "undefined") {
+    const user = localStorage.getItem("user");
     return user ? JSON.parse(user) : null;
   }
   return null;
@@ -109,9 +110,33 @@ export function getUser() {
  * Remove user data from localStorage
  */
 export function removeUser() {
-  if (typeof window !== 'undefined') {
-    localStorage.removeItem('user');
+  if (typeof window !== "undefined") {
+    localStorage.removeItem("user");
   }
+}
+
+/**
+ * Get all matches from backend
+ */
+export async function fetchMatches() {
+  const response = await fetch(`${API_BASE_URL}/matches`);
+  const data = await response.json();
+  if (!response.ok) {
+    throw new Error(data.message || "Failed to fetch matches");
+  }
+  return data;
+}
+
+/**
+ * Get all groups from backend
+ */
+export async function fetchGroups() {
+  const response = await fetch(`${API_BASE_URL}/matches/groups`);
+  const data = await response.json();
+  if (!response.ok) {
+    throw new Error(data.message || "Failed to fetch groups");
+  }
+  return data;
 }
 
 /**
