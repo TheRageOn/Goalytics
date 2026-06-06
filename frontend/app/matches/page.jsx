@@ -4,7 +4,7 @@ import { useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import { motion } from "framer-motion";
 import Navbar from "@/components/NavBar";
-import { fetchMatches, getToken, getUser } from "@/lib/api";
+import { fetchMatches, getToken, getUser, createPrediction } from "@/lib/api";
 
 const PAGE_SIZE = 10;
 
@@ -68,6 +68,196 @@ export default function Matches() {
     return matches.slice(start, start + PAGE_SIZE);
   }, [matches, page]);
 
+  function MatchCard({ match, isOpen, onToggle }) {
+    const [submitting, setSubmitting] = useState(false);
+    const [message, setMessage] = useState("");
+
+    const isPredictable = () => {
+      const now = new Date();
+      return new Date(match.matchDate) > now && match.status === "Not Started";
+    };
+
+    const handleOutcomePredict = async (outcome) => {
+      if (!isPredictable()) {
+        setMessage("Prediction window closed");
+        return;
+      }
+
+      let h = 1,
+        a = 0;
+      if (outcome === "draw") {
+        h = 1;
+        a = 1;
+      } else if (outcome === "away") {
+        h = 0;
+        a = 1;
+      }
+
+      try {
+        setSubmitting(true);
+        setMessage("");
+        await createPrediction({
+          matchId: match._id,
+          predictedHomeScore: h,
+          predictedAwayScore: a,
+        });
+        setMessage("Prediction submitted — good luck!");
+      } catch (err) {
+        setMessage(err.message || "Failed to submit");
+      } finally {
+        setSubmitting(false);
+      }
+    };
+
+    const handleExactPredict = async (hScore, aScore) => {
+      if (!isPredictable()) {
+        setMessage("Prediction window closed");
+        return;
+      }
+
+      if (hScore < 0 || aScore < 0) {
+        setMessage("Scores must be 0 or greater");
+        return;
+      }
+
+      try {
+        setSubmitting(true);
+        setMessage("");
+        await createPrediction({
+          matchId: match._id,
+          predictedHomeScore: Number(hScore),
+          predictedAwayScore: Number(aScore),
+        });
+        setMessage("Exact score prediction saved — fingers crossed!");
+      } catch (err) {
+        setMessage(err.message || "Failed to submit");
+      } finally {
+        setSubmitting(false);
+      }
+    };
+
+    return (
+      <div className="rounded-2xl border border-white/10 bg-white/3 p-5">
+        <div className="grid grid-cols-3 items-center gap-4">
+          <div className="flex flex-col items-center gap-2">
+            <div className="flex h-16 w-16 items-center justify-center rounded-xl bg-white/5">
+              {renderFlag(match.homeTeamFlag)}
+            </div>
+            <div className="text-lg font-semibold">{match.homeTeam}</div>
+          </div>
+
+          <div className="text-center">
+            <div className="text-gray-300 mb-2">vs</div>
+            <div className="text-sm text-gray-300">
+              {formatDate(match.matchDate)}
+            </div>
+            <div className="mt-3">
+              <button
+                onClick={() => router.push(`/matches/${match._id}`)}
+                className="rounded-full bg-indigo-600 px-4 py-2 text-sm font-medium hover:bg-indigo-700"
+              >
+                View details & predict
+              </button>
+            </div>
+          </div>
+
+          <div className="flex flex-col items-center gap-2">
+            <div className="flex h-16 w-16 items-center justify-center rounded-xl bg-white/5">
+              {renderFlag(match.awayTeamFlag)}
+            </div>
+            <div className="text-lg font-semibold">{match.awayTeam}</div>
+          </div>
+        </div>
+
+        {isOpen && (
+          <div className="mt-4 border-t border-white/10 pt-4">
+            <p className="text-gray-200">
+              {`${match.homeTeam} will host ${match.awayTeam} in ${match.group || "the competition"} at ${match.venue}, ${match.city} on ${new Date(match.matchDate).toLocaleString()}. Status: ${match.status}.`}
+            </p>
+
+            <div className="mt-4 grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div className="rounded-xl border border-white/5 bg-white/5 p-4">
+                <div className="text-sm text-gray-300 mb-2">
+                  Quick predict (pick outcome)
+                </div>
+                <div className="flex items-center gap-2">
+                  <button
+                    disabled={!isPredictable() || submitting}
+                    onClick={() => handleOutcomePredict("home")}
+                    className="flex-1 rounded-lg border border-white/10 bg-white/3 px-3 py-2 text-sm hover:bg-white/6 disabled:opacity-40"
+                  >
+                    W1
+                  </button>
+                  <button
+                    disabled={!isPredictable() || submitting}
+                    onClick={() => handleOutcomePredict("draw")}
+                    className="flex-1 rounded-lg border border-white/10 bg-white/3 px-3 py-2 text-sm hover:bg-white/6 disabled:opacity-40"
+                  >
+                    Draw
+                  </button>
+                  <button
+                    disabled={!isPredictable() || submitting}
+                    onClick={() => handleOutcomePredict("away")}
+                    className="flex-1 rounded-lg border border-white/10 bg-white/3 px-3 py-2 text-sm hover:bg-white/6 disabled:opacity-40"
+                  >
+                    W2
+                  </button>
+                </div>
+                <div className="mt-2 text-xs text-gray-400">
+                  Outcome gives 2 points; exact score gives 10 points.
+                </div>
+              </div>
+
+              <div className="rounded-xl border border-white/5 bg-white/5 p-4">
+                <div className="text-sm text-gray-300 mb-2">Exact score</div>
+                <ExactScoreForm
+                  onSubmit={handleExactPredict}
+                  disabled={!isPredictable() || submitting}
+                />
+              </div>
+            </div>
+
+            {message && (
+              <div className="mt-3 text-sm text-green-300">{message}</div>
+            )}
+          </div>
+        )}
+      </div>
+    );
+  }
+
+  function ExactScoreForm({ onSubmit, disabled }) {
+    const [h, setH] = useState(0);
+    const [a, setA] = useState(0);
+
+    return (
+      <div className="flex items-center gap-2">
+        <input
+          type="number"
+          min="0"
+          value={h}
+          onChange={(e) => setH(e.target.value)}
+          className="w-20 rounded-md bg-white/3 px-3 py-2 text-black"
+        />
+        <span className="text-gray-300">-</span>
+        <input
+          type="number"
+          min="0"
+          value={a}
+          onChange={(e) => setA(e.target.value)}
+          className="w-20 rounded-md bg-white/3 px-3 py-2 text-black"
+        />
+        <button
+          disabled={disabled}
+          onClick={() => onSubmit(h, a)}
+          className="ml-auto rounded-full bg-rose-500 px-4 py-2 text-sm font-medium hover:bg-rose-600 disabled:opacity-40"
+        >
+          Predict
+        </button>
+      </div>
+    );
+  }
+
   return (
     <div className="min-h-screen bg-[#050816] text-white">
       <Navbar />
@@ -100,58 +290,10 @@ export default function Matches() {
           </div>
         ) : (
           <div className="space-y-6">
-            <div className="overflow-x-auto rounded-3xl border border-white/10 bg-white/5">
-              <table className="min-w-full divide-y divide-white/10 text-left text-sm">
-                <thead className="bg-white/5 text-gray-300 uppercase text-xs tracking-[0.25em]">
-                  <tr>
-                    <th className="px-6 py-4">Match</th>
-                    <th className="px-6 py-4">Date</th>
-                    <th className="px-6 py-4">Venue</th>
-                    <th className="px-6 py-4">Status</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-white/10">
-                  {currentMatches.map((match) => (
-                    <tr
-                      key={match._id}
-                      className="hover:bg-white/5 transition-colors"
-                    >
-                      <td className="px-6 py-5">
-                        <div className="flex flex-col gap-3 md:flex-row md:items-center md:gap-4">
-                          <div className="flex items-center gap-3">
-                            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-white/5">
-                              {renderFlag(match.homeTeamFlag)}
-                            </div>
-                            <span className="font-semibold">
-                              {match.homeTeam}
-                            </span>
-                          </div>
-                          <span className="text-gray-400">vs</span>
-                          <div className="flex items-center gap-3">
-                            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-white/5">
-                              {renderFlag(match.awayTeamFlag)}
-                            </div>
-                            <span className="font-semibold">
-                              {match.awayTeam}
-                            </span>
-                          </div>
-                        </div>
-                      </td>
-                      <td className="px-6 py-5 text-gray-300">
-                        {formatDate(match.matchDate)}
-                      </td>
-                      <td className="px-6 py-5 text-gray-300">
-                        {match.venue}, {match.city}
-                      </td>
-                      <td className="px-6 py-5">
-                        <span className="inline-flex rounded-full bg-green-500/10 px-3 py-1 text-sm text-green-300">
-                          {match.status}
-                        </span>
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
+            <div className="grid grid-cols-1 gap-4">
+              {currentMatches.map((match) => (
+                <MatchWrapper key={match._id} match={match} />
+              ))}
             </div>
 
             <div className="flex flex-col gap-3 items-center justify-between rounded-3xl border border-white/10 bg-white/5 px-5 py-4 md:flex-row">
@@ -187,4 +329,20 @@ export default function Matches() {
       </main>
     </div>
   );
+
+  // MatchWrapper keeps open state at page level
+  function MatchWrapper({ match }) {
+    const [openId, setOpenId] = useState(null);
+    const isOpen = openId === match._id;
+
+    return (
+      <div>
+        <MatchCard
+          match={match}
+          isOpen={isOpen}
+          onToggle={(id) => setOpenId((prev) => (prev === id ? null : id))}
+        />
+      </div>
+    );
+  }
 }

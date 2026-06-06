@@ -20,11 +20,22 @@ exports.createPrediction = async ({
     throw err;
   }
 
+  // prevent creating duplicate prediction
+  const existing = await Prediction.findOne({ user: userId, match: matchId });
+  if (existing) {
+    const err = new Error(
+      "Prediction already exists for this match. Use update instead.",
+    );
+    err.status = 400;
+    throw err;
+  }
+
   const prediction = new Prediction({
     user: userId,
     match: matchId,
     predictedHomeScore,
     predictedAwayScore,
+    predictionCount: 1,
   });
 
   return prediction.save();
@@ -52,8 +63,17 @@ exports.updatePrediction = async ({
     throw err;
   }
 
+  // enforce maximum 3 predictions (initial + 2 updates)
+  const maxAttempts = 3;
+  if ((prediction.predictionCount || 1) >= maxAttempts) {
+    const err = new Error("No updates remaining for this prediction");
+    err.status = 400;
+    throw err;
+  }
+
   prediction.predictedHomeScore = predictedHomeScore;
   prediction.predictedAwayScore = predictedAwayScore;
+  prediction.predictionCount = (prediction.predictionCount || 1) + 1;
 
   return prediction.save();
 };

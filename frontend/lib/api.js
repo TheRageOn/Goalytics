@@ -128,6 +128,79 @@ export async function fetchMatches() {
 }
 
 /**
+ * Create a prediction for a match. Requires auth token.
+ * @param {Object} prediction - { matchId, predictedHomeScore, predictedAwayScore }
+ */
+export async function createPrediction(prediction) {
+  const token = getToken();
+  if (!token) throw new Error("Not authenticated");
+
+  const response = await fetch(`${API_BASE_URL}/predictions`, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      Authorization: `Bearer ${token}`,
+    },
+    body: JSON.stringify(prediction),
+  });
+
+  const data = await response.json();
+  if (!response.ok)
+    throw new Error(data.message || "Failed to create prediction");
+  return data;
+}
+
+/**
+ * Fetch a single match by ID
+ */
+export async function fetchMatchById(id) {
+  const response = await fetch(`${API_BASE_URL}/matches/${id}`);
+  const data = await response.json();
+  if (!response.ok) {
+    throw new Error(data.message || "Failed to fetch match");
+  }
+  return data;
+}
+
+/**
+ * Get current user's predictions
+ */
+export async function getUserPredictions() {
+  const token = getToken();
+  if (!token) throw new Error("Not authenticated");
+
+  const response = await fetch(`${API_BASE_URL}/predictions/user/me`, {
+    headers: { Authorization: `Bearer ${token}` },
+  });
+  const data = await response.json();
+  if (!response.ok)
+    throw new Error(data.message || "Failed to fetch user predictions");
+  return data;
+}
+
+/**
+ * Update an existing prediction
+ */
+export async function updatePrediction(predictionId, body) {
+  const token = getToken();
+  if (!token) throw new Error("Not authenticated");
+
+  const response = await fetch(`${API_BASE_URL}/predictions/${predictionId}`, {
+    method: "PUT",
+    headers: {
+      "Content-Type": "application/json",
+      Authorization: `Bearer ${token}`,
+    },
+    body: JSON.stringify(body),
+  });
+
+  const data = await response.json();
+  if (!response.ok)
+    throw new Error(data.message || "Failed to update prediction");
+  return data;
+}
+
+/**
  * Get all groups from backend
  */
 export async function fetchGroups() {

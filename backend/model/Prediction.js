@@ -31,6 +31,12 @@ const predictionSchema = new mongoose.Schema(
       default: 0,
     },
 
+    // How many times this prediction has been created/updated by the user (max 3)
+    predictionCount: {
+      type: Number,
+      default: 1,
+    },
+
     isEvaluated: {
       type: Boolean,
       default: false,

@@ -9,6 +9,7 @@ const navItems = [
   { label: "Dashboard", href: "/dashboard" },
   { label: "Groups", href: "/groups" },
   { label: "Matches", href: "/matches" },
+  { label: "My Predictions", href: "/predictions" },
 ];
 
 function classNames(...classes) {
