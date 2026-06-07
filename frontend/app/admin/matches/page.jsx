@@ -1,3 +1,9 @@
+/*
+ * Admin Matches Page
+ * Displays all matches with ability to create, update, and delete matches.
+ * Includes filtering by stage and status. Requires admin authentication.
+ */
+
 "use client";
 
 import { useEffect, useState, useRef } from "react";
@@ -11,8 +17,7 @@ import {
   deleteMatch,
 } from "@/lib/api";
 
-// ─── Constants ───────────────────────────────────────────────────────────────
-
+/* Tournament stage options */
 const STAGE_OPTIONS = [
   "All Stages",
   "Group Stage",

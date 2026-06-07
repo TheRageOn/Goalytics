@@ -1,3 +1,8 @@
+/*
+ * User Layout
+ * Layout wrapper for all user pages with navigation bar and main content area.
+ */
+
 import NavBar from "@/components/NavBar";
 
 export default function UserLayout({ children }) {

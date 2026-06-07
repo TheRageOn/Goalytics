@@ -1,3 +1,9 @@
+/*
+ * Match Model
+ * Defines the schema for matches including teams, scores, dates, and tournament stage.
+ * Scores are null until match is Live or Finished.
+ */
+
 const mongoose = require("mongoose");
 
 const matchSchema = new mongoose.Schema(
@@ -37,6 +43,7 @@ const matchSchema = new mongoose.Schema(
       required: true,
     },
 
+    /* Group is required only for Group Stage matches */
     group: {
       type: String,
       required: function () {
@@ -58,6 +65,7 @@ const matchSchema = new mongoose.Schema(
       default: "Group Stage",
     },
 
+    /* Scores are null until match starts */
     homeScore: {
       type: Number,
       default: null,
@@ -68,6 +76,7 @@ const matchSchema = new mongoose.Schema(
       default: null,
     },
 
+    /* Match status: Not Started, Live, or Finished */
     status: {
       type: String,
       enum: ["Not Started", "Live", "Finished"],

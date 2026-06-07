@@ -1,10 +1,15 @@
-const jwt = require("jsonwebtoken");
+/*
+ * Authentication Middleware
+ * Validates JWT tokens from Authorization header and attaches user to request object.
+ */
 
+const jwt = require("jsonwebtoken");
 const User = require("../model/User");
 
 const protect = async (req, res, next) => {
   let token;
 
+  /* Extract token from Authorization header (Bearer scheme) */
   if (
     req.headers.authorization &&
     req.headers.authorization.startsWith("Bearer")
@@ -12,8 +17,8 @@ const protect = async (req, res, next) => {
     try {
       token = req.headers.authorization.split(" ")[1];
 
+      /* Verify token and fetch user */
       const decoded = jwt.verify(token, process.env.JWT_SECRET);
-
       req.user = await User.findById(decoded.id).select("-password");
 
       next();

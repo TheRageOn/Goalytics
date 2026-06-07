@@ -1,3 +1,8 @@
+/*
+ * Admin Layout
+ * Layout wrapper for all admin pages with navigation bar and main content area.
+ */
+
 import AdminNavBar from "@/components/AdminNavBar";
 
 export default function AdminLayout({ children }) {

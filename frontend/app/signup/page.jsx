@@ -1,3 +1,9 @@
+/*
+ * Signup Page
+ * User registration with real-time password validation and strength requirements.
+ * Includes email, gender, password confirmation, and requirement checklist.
+ */
+
 "use client";
 
 import { useState } from "react";
@@ -31,7 +37,7 @@ export default function Signup() {
   const [error, setError] = useState("");
   const [isLoading, setIsLoading] = useState(false);
 
-  // Real-time password validation logic
+  /* Password strength validation rules */
   const requirements = [
     { label: "At least 6 characters", val: password.length >= 6 },
     { label: "At least one capital letter", val: /[A-Z]/.test(password) },
@@ -49,7 +55,7 @@ export default function Signup() {
     e.preventDefault();
     setError("");
 
-    // Validation
+    /* Validate password requirements */
     if (!allRequirementsMet) {
       setError("Please meet all password requirements");
       return;
@@ -70,11 +76,11 @@ export default function Signup() {
         password,
       });
 
-      // Save token and user data
+      /* Save authentication data */
       saveToken(response.token);
       saveUser(response.user);
 
-      // New users land in the user dashboard
+      /* New users go to user dashboard */
       router.push("/user/dashboard");
     } catch (err) {
       setError(err.message || "Registration failed. Please try again.");
@@ -85,7 +91,7 @@ export default function Signup() {
 
   return (
     <div className="relative min-h-screen bg-[#050816] text-white flex items-center justify-center overflow-hidden px-4 py-12">
-      {/* Background Glow */}
+      {/* Background glow effect */}
       <div
         className="
           absolute
@@ -100,7 +106,7 @@ export default function Signup() {
         "
       ></div>
 
-      {/* Back to Home Button */}
+      {/* Back to home button */}
       <div className="absolute top-6 left-6 z-10">
         <Link href="/">
           <button className="flex items-center gap-2 px-4 py-2 border border-white/10 bg-white/5 backdrop-blur-md rounded-full text-sm text-gray-300 hover:text-green-400 hover:border-green-400/50 transition">
@@ -110,7 +116,7 @@ export default function Signup() {
         </Link>
       </div>
 
-      {/* Main Signup Card */}
+      {/* Signup card */}
       <motion.div
         initial={{ opacity: 0, y: 30 }}
         animate={{ opacity: 1, y: 0 }}
@@ -130,7 +136,7 @@ export default function Signup() {
           shadow-2xl
         "
       >
-        {/* Header */}
+        {/* Card header */}
         <div className="text-center mb-8">
           <h1 className="text-4xl font-bold bg-gradient-to-r from-white via-gray-200 to-green-400 bg-clip-text text-transparent">
             Create Account
@@ -140,9 +146,9 @@ export default function Signup() {
           </p>
         </div>
 
-        {/* Signup Form */}
+        {/* Signup form */}
         <form onSubmit={handleSubmit} className="space-y-5">
-          {/* Error Message */}
+          {/* Error alert */}
           {error && (
             <motion.div
               initial={{ opacity: 0, y: -10 }}
@@ -153,7 +159,7 @@ export default function Signup() {
             </motion.div>
           )}
 
-          {/* Full Name Field */}
+          {/* Full name input */}
           <div className="space-y-1">
             <label className="text-xs font-semibold text-gray-400 uppercase tracking-wider block ml-1">
               Full Name
@@ -172,7 +178,7 @@ export default function Signup() {
             </div>
           </div>
 
-          {/* Email Address Field */}
+          {/* Email input */}
           <div className="space-y-1">
             <label className="text-xs font-semibold text-gray-400 uppercase tracking-wider block ml-1">
               Email Address
@@ -191,7 +197,7 @@ export default function Signup() {
             </div>
           </div>
 
-          {/* Gender Select Field */}
+          {/* Gender select */}
           <div className="space-y-1">
             <label className="text-xs font-semibold text-gray-400 uppercase tracking-wider block ml-1">
               Gender
@@ -222,7 +228,7 @@ export default function Signup() {
             </div>
           </div>
 
-          {/* Password Field */}
+          {/* Password input */}
           <div className="space-y-1">
             <label className="text-xs font-semibold text-gray-400 uppercase tracking-wider block ml-1">
               Password
@@ -232,7 +238,7 @@ export default function Signup() {
               <input
                 type={showPassword ? "text" : "password"}
                 name="password"
-                autoComplete="new-password" // Crucial attribute to trigger iOS/Chrome native strong password generator
+                autoComplete="new-password"
                 placeholder="••••••••"
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
@@ -253,7 +259,7 @@ export default function Signup() {
             </div>
           </div>
 
-          {/* Real-time Requirement Checklist Dropdown */}
+          {/* Password requirements checklist */}
           <AnimatePresence>
             {isPasswordFocused && (
               <motion.div
@@ -285,7 +291,7 @@ export default function Signup() {
             )}
           </AnimatePresence>
 
-          {/* Confirm Password Field */}
+          {/* Confirm password input */}
           <div className="space-y-1">
             <label className="text-xs font-semibold text-gray-400 uppercase tracking-wider block ml-1">
               Confirm Password
@@ -325,7 +331,7 @@ export default function Signup() {
             )}
           </div>
 
-          {/* Submit Button */}
+          {/* Submit button */}
           <motion.button
             whileHover={!isLoading ? { scale: 1.02 } : {}}
             whileTap={!isLoading ? { scale: 0.98 } : {}}
@@ -364,7 +370,7 @@ export default function Signup() {
           </motion.button>
         </form>
 
-        {/* Redirect Footer Link */}
+        {/* Link to login */}
         <p className="mt-8 text-center text-sm text-gray-400">
           Already have an account?
           <Link

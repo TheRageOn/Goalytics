@@ -1,3 +1,9 @@
+/*
+ * Match Routes
+ * Public endpoints for retrieving matches, groups, and upcoming games.
+ * Admin endpoints for creating, updating, and deleting matches (protected).
+ */
+
 const express = require("express");
 const router = express.Router();
 
@@ -12,30 +18,32 @@ const {
 
 const protect = require("../middleware/authMiddleware");
 
-// Fetch all matches with optional filters
+/* GET - All matches with optional group/status filters (public) */
 router.get("/", getAllMatches);
 
-// Fetch upcoming matches
+/* GET - Upcoming matches (public) */
 router.get("/upcoming", getUpcomingMatches);
 
-// Fetch groups with team lists
+/* GET - Tournament groups with teams (public) */
 router.get("/groups", getGroups);
 
-// Fetch matches for one group
+/* GET - Matches for a specific group (public) */
 router.get("/group/:groupName", getMatchesByGroup);
 
-// Fetch a single match by ID
+/* GET - Single match by ID (public) */
 router.get("/:id", getMatchById);
 
-// Admin: create a match
+/* POST - Create a match (admin only) */
 router.post("/", protect, createMatch);
-// Admin: update a match
+
+/* PUT - Update a match (admin only) */
 router.put(
   "/:id",
   protect,
   require("../controllers/matchController").updateMatch,
 );
-// Admin: delete a match
+
+/* DELETE - Delete a match (admin only) */
 router.delete(
   "/:id",
   protect,

@@ -1,3 +1,8 @@
+/*
+ * Navigation Bar Component (User)
+ * Displays authenticated user's navigation menu with links to main features.
+ */
+
 "use client";
 
 import Link from "next/link";
@@ -10,8 +15,10 @@ const navItems = [
   { label: "Groups", href: "/user/groups" },
   { label: "Matches", href: "/user/matches" },
   { label: "My Predictions", href: "/user/predictions" },
+  { label: "Leaderboard", href: "/user/leaderboard" },
 ];
 
+/* Combine CSS class names conditionally */
 function classNames(...classes) {
   return classes.filter(Boolean).join(" ");
 }

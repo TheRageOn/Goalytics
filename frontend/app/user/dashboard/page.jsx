@@ -1,3 +1,9 @@
+/*
+ * User Dashboard Page
+ * Displays user profile overview with statistics.
+ * Verifies user authentication and protects route from unauthorized access.
+ */
+
 "use client";
 
 import { useEffect, useState } from "react";
@@ -14,6 +20,7 @@ export default function Dashboard() {
     const token = getToken();
     const userData = getUser();
 
+    /* Verify authentication */
     if (!token || !userData) {
       router.push("/login");
       return;

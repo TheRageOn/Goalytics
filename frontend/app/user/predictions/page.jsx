@@ -1,9 +1,15 @@
+/*
+ * User Predictions Page
+ * Displays user's predictions for all matches with ability to view and update predictions.
+ */
+
 "use client";
 
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { getUserPredictions, getToken } from "@/lib/api";
 
+/* Render flag image or emoji placeholder */
 function renderFlag(flag) {
   if (!flag) return <span className="text-xl">🏳️</span>;
   if (flag.startsWith("http") || flag.startsWith("//")) {
@@ -35,6 +41,24 @@ function AttemptDots({ used }) {
         />
       ))}
     </div>
+  );
+}
+
+function StatusBadge({ status }) {
+  const styles = {
+    "Not Started": "text-sky-400 bg-sky-500/10 border-sky-500/25",
+    Live: "text-red-400 bg-red-500/10 border-red-500/25",
+    Finished: "text-gray-500 bg-white/5 border-white/10",
+  };
+  return (
+    <span
+      className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-[10px] font-bold uppercase tracking-widest whitespace-nowrap ${styles[status] || "text-gray-400 bg-white/5 border-white/10"}`}
+    >
+      {status === "Live" && (
+        <span className="h-1.5 w-1.5 rounded-full bg-red-400 animate-pulse" />
+      )}
+      {status}
+    </span>
   );
 }
 
@@ -75,8 +99,8 @@ export default function PredictionsPage() {
   }
 
   const validPredictions = predictions.filter((p) => p.match !== null && p.match !== undefined);
-  const evaluated = validPredictions.filter((p) => p.isEvaluated);
-  const totalPoints = evaluated.reduce(
+  const finished = validPredictions.filter((p) => p.match.status === "Finished");
+  const totalPoints = finished.reduce(
     (sum, p) => sum + (p.pointsAwarded || 0),
     0,
   );
@@ -110,10 +134,10 @@ export default function PredictionsPage() {
             </div>
             <div>
               <div className="text-2xl font-black text-indigo-400">
-                {evaluated.length}
+                {finished.length}
               </div>
               <div className="text-[10px] text-gray-500 uppercase tracking-widest">
-                Evaluated
+                Finished
               </div>
             </div>
           </div>
@@ -154,8 +178,6 @@ export default function PredictionsPage() {
             {validPredictions.map((pred) => {
               const match = pred.match;
               const matchDate = new Date(match.matchDate);
-              const now = new Date();
-              const matchStarted = matchDate <= now;
               const used = pred.predictionCount || 1;
               const remaining = Math.max(0, 3 - used);
 
@@ -207,20 +229,7 @@ export default function PredictionsPage() {
                         </div>
                       </div>
                       <div>
-                        {match.status === "Live" ? (
-                          <span className="inline-flex items-center gap-1 text-[10px] font-bold text-emerald-400">
-                            <span className="h-1.5 w-1.5 rounded-full bg-emerald-400 animate-pulse" />
-                            LIVE
-                          </span>
-                        ) : matchStarted ? (
-                          <span className="text-[10px] text-gray-500 font-medium">
-                            FINISHED
-                          </span>
-                        ) : (
-                          <span className="text-[10px] text-sky-400 font-medium">
-                            UPCOMING
-                          </span>
-                        )}
+                        <StatusBadge status={match.status} />
                       </div>
                     </div>
 
@@ -248,7 +257,7 @@ export default function PredictionsPage() {
                       <div className="text-[10px] text-gray-500 uppercase tracking-widest md:hidden">
                         Points
                       </div>
-                      {pred.isEvaluated ? (
+                      {match.status === "Finished" ? (
                         <>
                           <span className="text-3xl font-black text-amber-300 tabular-nums">
                             {pred.pointsAwarded || 0}
@@ -257,7 +266,7 @@ export default function PredictionsPage() {
                             pts earned
                           </span>
                         </>
-                      ) : matchStarted ? (
+                      ) : match.status === "Live" ? (
                         <>
                           <span className="text-xl font-black text-gray-500">
                             —
@@ -286,7 +295,7 @@ export default function PredictionsPage() {
                       <span className="text-[11px] text-gray-400 tabular-nums">
                         {used} <span className="text-gray-600">/</span> 3 used
                       </span>
-                      {remaining > 0 && (
+                      {match.status === "Not Started" && (
                         <span className="text-[10px] text-indigo-400 font-semibold">
                           {remaining} left
                         </span>
@@ -294,7 +303,7 @@ export default function PredictionsPage() {
                     </div>
 
                     <div className="px-4 py-4 flex items-center justify-center w-full md:w-20">
-                      {!matchStarted && remaining > 0 ? (
+                      {match.status === "Finished" ? null : match.status === "Not Started" && remaining > 0 ? (
                         <button
                           onClick={() =>
                             router.push(`/user/matches/${match._id}`)

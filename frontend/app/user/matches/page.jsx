@@ -1,9 +1,15 @@
+/*
+ * User Matches Page
+ * Displays available matches for predictions with filtering by stage and status.
+ * Allows users to view match details and make predictions.
+ */
+
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import { motion } from "framer-motion";
-import { fetchMatches, getToken, getUser, createPrediction } from "@/lib/api";
+import { fetchMatches, getToken, getUser } from "@/lib/api";
 
 const PAGE_SIZE = 10;
 const STAGE_OPTIONS = [
@@ -17,6 +23,7 @@ const STAGE_OPTIONS = [
   "Final",
 ];
 
+// Format match date into readable string
 function formatDate(dateString) {
   return new Date(dateString).toLocaleString("en-US", {
     weekday: "short",
@@ -27,15 +34,166 @@ function formatDate(dateString) {
   });
 }
 
+// Render flag — URL image or emoji fallback
 function renderFlag(flag) {
-  if (!flag) return "🏳️";
+  if (!flag) return <span className="text-3xl">🏳️</span>;
   if (flag.startsWith("http") || flag.startsWith("//")) {
     return (
-      <img src={flag} alt="flag" className="w-6 h-4 object-cover rounded-sm" />
+      <img
+        src={flag}
+        alt="flag"
+        className="w-14 h-10 object-cover rounded-md shadow"
+      />
     );
   }
-  return <span className="text-lg">{flag}</span>;
+  return <span className="text-3xl">{flag}</span>;
 }
+
+// Status element — Live animation, Finished label, or predict button
+function MatchStatusAction({ match, onNavigate }) {
+  const now = new Date();
+  const matchDate = new Date(match.matchDate);
+  const isPredictable = matchDate > now && match.status === "Not Started";
+
+  if (match.status === "Live") {
+    return (
+      // Pulsing red LIVE badge — opacity animates via CSS keyframes
+      <div className="flex flex-col items-center gap-1.5">
+        <div className="flex items-center gap-2 rounded-full bg-red-500/15 border border-red-500/30 px-4 py-2">
+          <span
+            className="h-2 w-2 rounded-full bg-red-500 flex-shrink-0"
+            style={{ animation: "livePulse 1.4s ease-in-out infinite" }}
+          />
+          <span className="text-xs font-black uppercase tracking-widest text-red-400">
+            Live
+          </span>
+        </div>
+        <style>{`
+          @keyframes livePulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.2; }
+          }
+        `}</style>
+      </div>
+    );
+  }
+
+  if (match.status === "Finished") {
+    return (
+      <div className="flex flex-col items-center gap-1">
+        {/* Final score if available */}
+        {match.homeScore !== null && match.homeScore !== undefined && (
+          <div className="flex items-center gap-2 text-2xl font-black tabular-nums text-white">
+            <span>{match.homeScore}</span>
+            <span className="text-gray-600 text-lg">–</span>
+            <span>{match.awayScore}</span>
+          </div>
+        )}
+        <span className="text-[10px] font-bold uppercase tracking-widest text-gray-500">
+          Finished
+        </span>
+      </div>
+    );
+  }
+
+  // Not Started — show predict button
+  if (isPredictable) {
+    return (
+      <button
+        onClick={onNavigate}
+        className="rounded-xl bg-indigo-600 hover:bg-indigo-500 px-4 py-2.5 text-xs font-bold text-white transition-colors shadow-[0_4px_16px_rgba(99,102,241,0.25)] whitespace-nowrap"
+      >
+        View & Predict
+      </button>
+    );
+  }
+
+  // Not started but date has passed without status update
+  return (
+    <span className="text-[10px] font-bold uppercase tracking-widest text-sky-400">
+      Upcoming
+    </span>
+  );
+}
+
+// Individual match card
+function MatchCard({ match }) {
+  const router = useRouter();
+
+  return (
+    <div className="rounded-2xl border border-white/6 bg-[#111629] hover:border-white/10 hover:bg-[#141a2e] transition-all duration-150">
+      <div className="px-6 py-5">
+        {/* Top meta row — stage + group + date */}
+        <div className="flex items-center justify-between mb-4">
+          <div className="flex items-center gap-2 text-[10px] text-gray-500">
+            {match.group && (
+              <>
+                <span className="font-semibold text-gray-400">
+                  {match.group}
+                </span>
+                <span className="text-gray-700">·</span>
+              </>
+            )}
+            <span className="font-semibold text-gray-400">
+              {match.stage || "World Cup 2026"}
+            </span>
+            {match.venue && (
+              <>
+                <span className="text-gray-700">·</span>
+                <span>
+                  {match.venue}
+                  {match.city ? `, ${match.city}` : ""}
+                </span>
+              </>
+            )}
+          </div>
+          <span className="text-[10px] text-gray-500">
+            {formatDate(match.matchDate)}
+          </span>
+        </div>
+
+        {/* Teams + status — balanced 3-column grid */}
+        <div className="grid grid-cols-[1fr_auto_1fr] items-center gap-4">
+          {/* Home team */}
+          <div className="flex flex-col items-center gap-2 text-center">
+            <div className="flex h-16 w-16 items-center justify-center rounded-xl bg-white/5 ring-1 ring-white/6">
+              {renderFlag(match.homeTeamFlag)}
+            </div>
+            <span className="text-sm font-bold text-white leading-tight">
+              {match.homeTeam}
+            </span>
+            <span className="text-[10px] text-gray-600 uppercase tracking-widest font-semibold">
+              Home
+            </span>
+          </div>
+
+          {/* Centre: status action */}
+          <div className="flex flex-col items-center gap-1 min-w-[110px]">
+            <MatchStatusAction
+              match={match}
+              onNavigate={() => router.push(`/user/matches/${match._id}`)}
+            />
+          </div>
+
+          {/* Away team */}
+          <div className="flex flex-col items-center gap-2 text-center">
+            <div className="flex h-16 w-16 items-center justify-center rounded-xl bg-white/5 ring-1 ring-white/6">
+              {renderFlag(match.awayTeamFlag)}
+            </div>
+            <span className="text-sm font-bold text-white leading-tight">
+              {match.awayTeam}
+            </span>
+            <span className="text-[10px] text-gray-600 uppercase tracking-widest font-semibold">
+              Away
+            </span>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// ─── Main page ────────────────────────────────────────────────────────────────
 
 export default function Matches() {
   const router = useRouter();
@@ -45,6 +203,7 @@ export default function Matches() {
   const [error, setError] = useState("");
   const [selectedStage, setSelectedStage] = useState("All Stages");
 
+  // Auth guard + load all matches sorted by date
   useEffect(() => {
     const token = getToken();
     const user = getUser();
@@ -53,7 +212,7 @@ export default function Matches() {
       return;
     }
 
-    const loadMatches = async () => {
+    (async () => {
       try {
         setLoading(true);
         const data = await fetchMatches();
@@ -66,330 +225,153 @@ export default function Matches() {
       } finally {
         setLoading(false);
       }
-    };
-
-    loadMatches();
+    })();
   }, [router]);
 
+  // Filter by stage
   const filteredMatches = useMemo(() => {
-    if (selectedStage === "All Stages") {
-      return matches;
-    }
-    return matches.filter((match) => match.stage === selectedStage);
+    if (selectedStage === "All Stages") return matches;
+    return matches.filter((m) => m.stage === selectedStage);
   }, [matches, selectedStage]);
 
   const totalPages = Math.max(1, Math.ceil(filteredMatches.length / PAGE_SIZE));
 
+  // Current page slice
   const currentMatches = useMemo(() => {
     const start = (page - 1) * PAGE_SIZE;
     return filteredMatches.slice(start, start + PAGE_SIZE);
   }, [filteredMatches, page]);
 
-  function MatchCard({ match, isOpen }) {
-    const [submitting, setSubmitting] = useState(false);
-    const [message, setMessage] = useState("");
-
-    const isPredictable = () => {
-      const now = new Date();
-      return new Date(match.matchDate) > now && match.status === "Not Started";
-    };
-
-    const handleOutcomePredict = async (outcome) => {
-      if (!isPredictable()) {
-        setMessage("Prediction window closed");
-        return;
-      }
-
-      let h = 1,
-        a = 0;
-      if (outcome === "draw") {
-        h = 1;
-        a = 1;
-      } else if (outcome === "away") {
-        h = 0;
-        a = 1;
-      }
-
-      try {
-        setSubmitting(true);
-        setMessage("");
-        await createPrediction({
-          matchId: match._id,
-          predictedHomeScore: h,
-          predictedAwayScore: a,
-        });
-        setMessage("Prediction submitted — good luck!");
-      } catch (err) {
-        setMessage(err.message || "Failed to submit");
-      } finally {
-        setSubmitting(false);
-      }
-    };
-
-    const handleExactPredict = async (hScore, aScore) => {
-      if (!isPredictable()) {
-        setMessage("Prediction window closed");
-        return;
-      }
-
-      if (hScore < 0 || aScore < 0) {
-        setMessage("Scores must be 0 or greater");
-        return;
-      }
-
-      try {
-        setSubmitting(true);
-        setMessage("");
-        await createPrediction({
-          matchId: match._id,
-          predictedHomeScore: Number(hScore),
-          predictedAwayScore: Number(aScore),
-        });
-        setMessage("Exact score prediction saved — fingers crossed!");
-      } catch (err) {
-        setMessage(err.message || "Failed to submit");
-      } finally {
-        setSubmitting(false);
-      }
-    };
-
-    return (
-      <div className="rounded-2xl border border-white/10 bg-white/3 p-5">
-        <div className="grid grid-cols-3 items-center gap-4">
-          <div className="flex flex-col items-center gap-2">
-            <div className="flex h-16 w-16 items-center justify-center rounded-xl bg-white/5">
-              {renderFlag(match.homeTeamFlag)}
-            </div>
-            <div className="text-lg font-semibold">{match.homeTeam}</div>
-          </div>
-
-          <div className="text-center">
-            <div className="text-gray-300 mb-2">vs</div>
-            <div className="text-sm text-gray-300">
-              {formatDate(match.matchDate)}
-            </div>
-            <div className="text-xs uppercase tracking-[0.2em] text-gray-400 mt-2">
-              {match.stage || "Unknown Stage"}
-            </div>
-            <div className="mt-3">
-              <button
-                onClick={() => router.push(`/user/matches/${match._id}`)}
-                className="rounded-full bg-indigo-600 px-4 py-2 text-sm font-medium hover:bg-indigo-700"
-              >
-                View details & predict
-              </button>
-            </div>
-          </div>
-
-          <div className="flex flex-col items-center gap-2">
-            <div className="flex h-16 w-16 items-center justify-center rounded-xl bg-white/5">
-              {renderFlag(match.awayTeamFlag)}
-            </div>
-            <div className="text-lg font-semibold">{match.awayTeam}</div>
-          </div>
-        </div>
-
-        {isOpen && (
-          <div className="mt-4 border-t border-white/10 pt-4">
-            <p className="text-gray-200">
-              {`${match.homeTeam} will host ${match.awayTeam} in ${match.group || "the competition"} at ${match.venue}, ${match.city} on ${new Date(match.matchDate).toLocaleString()}. Status: ${match.status}.`}
-            </p>
-
-            <div className="mt-4 grid grid-cols-1 md:grid-cols-2 gap-4">
-              <div className="rounded-xl border border-white/5 bg-white/5 p-4">
-                <div className="text-sm text-gray-300 mb-2">
-                  Quick predict (pick outcome)
-                </div>
-                <div className="flex items-center gap-2">
-                  <button
-                    disabled={!isPredictable() || submitting}
-                    onClick={() => handleOutcomePredict("home")}
-                    className="flex-1 rounded-lg border border-white/10 bg-white/3 px-3 py-2 text-sm hover:bg-white/6 disabled:opacity-40"
-                  >
-                    W1
-                  </button>
-                  <button
-                    disabled={!isPredictable() || submitting}
-                    onClick={() => handleOutcomePredict("draw")}
-                    className="flex-1 rounded-lg border border-white/10 bg-white/3 px-3 py-2 text-sm hover:bg-white/6 disabled:opacity-40"
-                  >
-                    Draw
-                  </button>
-                  <button
-                    disabled={!isPredictable() || submitting}
-                    onClick={() => handleOutcomePredict("away")}
-                    className="flex-1 rounded-lg border border-white/10 bg-white/3 px-3 py-2 text-sm hover:bg-white/6 disabled:opacity-40"
-                  >
-                    W2
-                  </button>
-                </div>
-                <div className="mt-2 text-xs text-gray-400">
-                  Outcome gives 2 points; exact score gives 10 points.
-                </div>
-              </div>
-
-              <div className="rounded-xl border border-white/5 bg-white/5 p-4">
-                <div className="text-sm text-gray-300 mb-2">Exact score</div>
-                <ExactScoreForm
-                  onSubmit={handleExactPredict}
-                  disabled={!isPredictable() || submitting}
-                />
-              </div>
-            </div>
-
-            {message && (
-              <div className="mt-3 text-sm text-green-300">{message}</div>
-            )}
-          </div>
-        )}
-      </div>
-    );
-  }
-
-  function ExactScoreForm({ onSubmit, disabled }) {
-    const [h, setH] = useState(0);
-    const [a, setA] = useState(0);
-
-    return (
-      <div className="flex items-center gap-2">
-        <input
-          type="number"
-          min="0"
-          value={h}
-          onChange={(e) => setH(e.target.value)}
-          className="w-20 rounded-md bg-white/3 px-3 py-2 text-black"
-        />
-        <span className="text-gray-300">-</span>
-        <input
-          type="number"
-          min="0"
-          value={a}
-          onChange={(e) => setA(e.target.value)}
-          className="w-20 rounded-md bg-white/3 px-3 py-2 text-black"
-        />
-        <button
-          disabled={disabled}
-          onClick={() => onSubmit(h, a)}
-          className="ml-auto rounded-full bg-rose-500 px-4 py-2 text-sm font-medium hover:bg-rose-600 disabled:opacity-40"
-        >
-          Predict
-        </button>
-      </div>
-    );
-  }
-
   return (
-    <div className="space-y-10">
+    <div className="space-y-8">
+      {/* ── Page header ── */}
       <motion.section
         initial={{ opacity: 0, y: 12 }}
         animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.6 }}
-        className="mb-8"
+        transition={{ duration: 0.5 }}
+        className="space-y-1.5"
       >
-        <p className="text-sm uppercase tracking-[0.35em] text-green-400">
+        <p className="text-[10px] font-bold uppercase tracking-[0.35em] text-emerald-400">
           Matchday
         </p>
-        <h1 className="mt-3 text-4xl md:text-5xl font-bold">
-          All matches in date order
+        <h1 className="text-3xl font-black tracking-tight text-white">
+          All Matches
         </h1>
-        <p className="mt-4 text-gray-400 max-w-2xl">
-          Browse every fixture with team flags, venues, and status in an easy
-          paginated listing.
+        <p className="text-sm text-gray-500 max-w-xl leading-relaxed">
+          Browse every fixture sorted by date. Click a match to view details and
+          submit your prediction.
         </p>
       </motion.section>
 
-      <div className="mb-8 flex flex-col gap-4 md:flex-row md:items-center md:justify-end">
-        <div className="flex items-center gap-3 md:ml-auto">
-          <label className="text-sm text-gray-300">Stage</label>
+      {/* ── Stage filter toolbar ── */}
+      <div className="flex items-center justify-between gap-4 flex-wrap">
+        <div className="flex items-center gap-3">
+          <span className="text-[10px] font-bold uppercase tracking-widest text-gray-500">
+            Stage
+          </span>
           <select
             value={selectedStage}
             onChange={(e) => {
               setSelectedStage(e.target.value);
               setPage(1);
             }}
-            className="rounded-full bg-white/5 px-4 py-2 text-sm text-white border border-white/10 focus:outline-none focus:ring-2 focus:ring-green-400"
+            className="rounded-xl border border-white/10 bg-[#111629] text-white text-sm px-3.5 py-2 focus:outline-none focus:border-white/20 transition-colors"
           >
-            {STAGE_OPTIONS.map((stage) => (
-              <option
-                key={stage}
-                value={stage}
-                className="bg-[#050816] text-white"
-              >
-                {stage}
+            {STAGE_OPTIONS.map((s) => (
+              <option key={s} value={s} className="bg-[#111629] text-white">
+                {s}
               </option>
             ))}
           </select>
+          {!loading && (
+            <span className="text-xs text-gray-600 tabular-nums">
+              {filteredMatches.length} matches
+            </span>
+          )}
         </div>
       </div>
 
+      {/* ── Content ── */}
       {loading ? (
-        <div className="rounded-3xl border border-white/10 bg-white/5 p-12 text-center text-gray-300">
-          Loading matches...
+        <div className="flex items-center justify-center py-28 gap-4 text-gray-600">
+          <div className="h-8 w-8 rounded-full border-2 border-white/15 border-t-white/60 animate-spin" />
+          <span className="text-sm">Loading matches…</span>
         </div>
       ) : error ? (
-        <div className="rounded-3xl border border-red-500/20 bg-red-500/10 p-8 text-center text-red-300">
+        <div className="rounded-2xl border border-red-500/20 bg-red-500/5 p-10 text-center text-red-300 text-sm">
           {error}
+        </div>
+      ) : filteredMatches.length === 0 ? (
+        <div className="rounded-2xl border border-white/6 bg-[#111629] p-16 text-center space-y-3">
+          <div className="text-4xl">📋</div>
+          <p className="text-base font-bold text-white">No matches found</p>
+          <p className="text-sm text-gray-500">Try a different stage filter.</p>
         </div>
       ) : (
         <div className="space-y-6">
-          <div className="grid grid-cols-1 gap-4">
+          {/* Match cards */}
+          <div className="space-y-3">
             {currentMatches.map((match) => (
-              <MatchWrapper key={match._id} match={match} />
+              <MatchCard key={match._id} match={match} />
             ))}
           </div>
 
-          <div className="flex flex-col gap-3 items-center justify-between rounded-3xl border border-white/10 bg-white/5 px-5 py-4 md:flex-row">
-            <p className="text-sm text-gray-400">
-              Showing {currentMatches.length} of {filteredMatches.length}{" "}
-              matches
-            </p>
-            <div className="flex items-center gap-2">
-              <button
-                type="button"
-                onClick={() => setPage((prev) => Math.max(1, prev - 1))}
-                disabled={page === 1}
-                className="rounded-full border border-white/10 px-4 py-2 text-sm transition disabled:cursor-not-allowed disabled:opacity-40 hover:bg-white/10"
-              >
-                Previous
-              </button>
-              <span className="text-sm text-gray-300">
-                Page {page} of {totalPages}
+          {/* Pagination */}
+          {totalPages > 1 && (
+            <div className="flex items-center justify-between pt-2">
+              <span className="text-xs text-gray-600 tabular-nums">
+                Page {page} of {totalPages} · {filteredMatches.length} matches
               </span>
-              <button
-                type="button"
-                onClick={() =>
-                  setPage((prev) => Math.min(totalPages, prev + 1))
-                }
-                disabled={page === totalPages}
-                className="rounded-full border border-white/10 px-4 py-2 text-sm transition disabled:cursor-not-allowed disabled:opacity-40 hover:bg-white/10"
-              >
-                Next
-              </button>
+              <div className="flex items-center gap-2">
+                <button
+                  disabled={page === 1}
+                  onClick={() => setPage((p) => p - 1)}
+                  className="rounded-xl border border-white/8 bg-white/3 hover:bg-white/8 px-4 py-2 text-xs font-semibold text-gray-400 disabled:opacity-30 disabled:cursor-not-allowed transition-colors"
+                >
+                  ← Prev
+                </button>
+                <div className="flex items-center gap-1">
+                  {Array.from({ length: totalPages }, (_, i) => i + 1)
+                    .filter(
+                      (n) =>
+                        n === 1 || n === totalPages || Math.abs(n - page) <= 1,
+                    )
+                    .reduce((acc, n, idx, arr) => {
+                      if (idx > 0 && n - arr[idx - 1] > 1) acc.push("…");
+                      acc.push(n);
+                      return acc;
+                    }, [])
+                    .map((n, i) =>
+                      n === "…" ? (
+                        <span
+                          key={`d${i}`}
+                          className="px-1.5 text-xs text-gray-600"
+                        >
+                          …
+                        </span>
+                      ) : (
+                        <button
+                          key={n}
+                          onClick={() => setPage(n)}
+                          className={`h-8 w-8 rounded-lg text-xs font-bold transition-colors ${page === n ? "bg-indigo-600 text-white" : "border border-white/8 bg-white/3 hover:bg-white/8 text-gray-500"}`}
+                        >
+                          {n}
+                        </button>
+                      ),
+                    )}
+                </div>
+                <button
+                  disabled={page === totalPages}
+                  onClick={() => setPage((p) => p + 1)}
+                  className="rounded-xl border border-white/8 bg-white/3 hover:bg-white/8 px-4 py-2 text-xs font-semibold text-gray-400 disabled:opacity-30 disabled:cursor-not-allowed transition-colors"
+                >
+                  Next →
+                </button>
+              </div>
             </div>
-          </div>
+          )}
         </div>
       )}
     </div>
   );
-
-  function MatchWrapper({ match }) {
-    const [openId, setOpenId] = useState(null);
-    const isOpen = openId === match._id;
-
-    return (
-      <div>
-        <MatchCard match={match} isOpen={isOpen} />
-        <div className="mt-3">
-          <button
-            onClick={() =>
-              setOpenId((prev) => (prev === match._id ? null : match._id))
-            }
-            className="rounded-full bg-white/5 px-4 py-2 text-sm font-semibold text-white hover:bg-white/10 transition"
-          >
-            {isOpen ? "Hide details" : "Show details"}
-          </button>
-        </div>
-      </div>
-    );
-  }
 }

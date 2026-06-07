@@ -1,3 +1,9 @@
+/*
+ * Admin Users Page
+ * Displays all users with ability to create, update, and delete user accounts.
+ * Excludes admin users from management. Requires admin authentication.
+ */
+
 "use client";
 
 import { useEffect, useState, useRef } from "react";
@@ -11,10 +17,10 @@ import {
   deleteUser,
 } from "@/lib/api";
 
-// ─── Constants ────────────────────────────────────────────────────────────────
-
+/* Pagination size */
 const PAGE_SIZE = 10;
 
+/* Default empty user form */
 const EMPTY_FORM = {
   fullName: "",
   email: "",

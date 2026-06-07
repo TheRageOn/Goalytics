@@ -1,3 +1,9 @@
+/*
+ * Navigation Bar Component
+ * Displays authenticated user's navigation links and logout button.
+ * Only renders user info after client mount to prevent SSR mismatch.
+ */
+
 "use client";
 
 import { useState, useEffect } from "react";
@@ -12,6 +18,7 @@ const navItems = [
   { label: "Users", href: "/admin/users" },
 ];
 
+/* Combine CSS class names conditionally */
 function classNames(...classes) {
   return classes.filter(Boolean).join(" ");
 }
@@ -20,7 +27,7 @@ export default function AdminNavBar() {
   const pathname = usePathname();
   const router = useRouter();
 
-  // Prevent SSR/client mismatch — only read localStorage after mount
+  /* SSR safety: only load user after hydration */
   const [mounted, setMounted] = useState(false);
   const [user, setUser] = useState(null);
 
@@ -62,7 +69,7 @@ export default function AdminNavBar() {
         </nav>
 
         <div className="flex items-center gap-4">
-          {/* Only render user info after client mount to avoid SSR mismatch */}
+          {/* Render user info only after mount to prevent SSR hydration mismatch */}
           {mounted && user && (
             <div className="text-sm text-gray-300">
               Signed in as{" "}

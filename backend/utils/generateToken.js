@@ -1,3 +1,8 @@
+/*
+ * Generate JWT Token Utility
+ * Creates a JSON Web Token with 30-day expiration for user authentication.
+ */
+
 const jwt = require("jsonwebtoken");
 
 const generateToken = (id) => {

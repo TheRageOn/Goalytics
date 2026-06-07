@@ -1,3 +1,9 @@
+/*
+ * Landing Page
+ * Public homepage showcasing Goalytics features and value proposition.
+ * Includes navigation and CTA buttons directing users to login/signup.
+ */
+
 "use client";
 
 import { motion } from "framer-motion";
@@ -7,7 +13,7 @@ import { Trophy, Target, BarChart3, Users, Zap } from "lucide-react";
 export default function Home() {
   return (
     <div className="min-h-screen bg-[#050816] text-white overflow-hidden">
-      {/* Background Glow */}
+      {/* Animated background glow effect */}
 
       <div
         className="
@@ -22,7 +28,7 @@ blur-[120px]
 "
       ></div>
 
-      {/* Navbar */}
+      {/* Navigation bar with login/signup links */}
 
       <nav
         className="
@@ -82,7 +88,7 @@ transition
         </div>
       </nav>
 
-      {/* Hero */}
+      {/* Hero section with value proposition */}
 
       <section
         className="
@@ -142,7 +148,7 @@ font-bold
           </div>
         </motion.div>
 
-        {/* Animated Ball */}
+        {/* Animated football emoji */}
 
         <motion.div
           animate={{
@@ -161,7 +167,7 @@ text-center
         </motion.div>
       </section>
 
-      {/* Features */}
+      {/* Features section */}
 
       <section
         className="
@@ -213,7 +219,7 @@ mt-12
         </div>
       </section>
 
-      {/* CTA */}
+      {/* Call-to-action section */}
 
       <section
         className="
@@ -269,6 +275,7 @@ text-gray-500
   );
 }
 
+/* Feature card component with hover animation */
 function Feature({ icon, title, text }) {
   return (
     <motion.div

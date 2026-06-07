@@ -1,3 +1,9 @@
+/*
+ * Match Detail Page
+ * Displays detailed match information with prediction creation/editing form.
+ * Allows users to submit and update their score predictions before match starts.
+ */
+
 "use client";
 
 import { useEffect, useState } from "react";

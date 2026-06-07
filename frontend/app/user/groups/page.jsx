@@ -1,3 +1,8 @@
+/*
+ * User Groups Page
+ * Displays tournament groups with teams and group stage matches.
+ */
+
 "use client";
 
 import { useEffect, useState } from "react";
@@ -5,6 +10,7 @@ import { useRouter } from "next/navigation";
 import { motion } from "framer-motion";
 import { fetchGroups, getToken, getUser } from "@/lib/api";
 
+/* Render flag image or emoji placeholder */
 function renderFlag(flag) {
   if (!flag) return "🏳️";
   if (flag.startsWith("http") || flag.startsWith("//")) {

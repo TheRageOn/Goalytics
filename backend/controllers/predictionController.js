@@ -1,6 +1,12 @@
+/*
+ * Prediction Controller
+ * Handles prediction creation, updates, retrieval, and evaluation for match outcomes.
+ * Enforces prediction limits (max 3 per user per match) and score-based point awarding.
+ */
+
 const predictionService = require("../services/predictionService");
 
-// Create a prediction
+/* Create a new prediction for a match before it starts */
 exports.createPrediction = async (req, res) => {
   try {
     const userId = req.user._id;
@@ -22,7 +28,7 @@ exports.createPrediction = async (req, res) => {
   }
 };
 
-// Update a prediction before match starts
+/* Update prediction before match starts (max 3 total predictions per user per match) */
 exports.updatePrediction = async (req, res) => {
   try {
     const userId = req.user._id;
@@ -45,7 +51,7 @@ exports.updatePrediction = async (req, res) => {
   }
 };
 
-// Get predictions for current user
+/* Get all predictions made by the authenticated user */
 exports.getUserPredictions = async (req, res) => {
   try {
     const userId = req.user._id;
@@ -58,7 +64,7 @@ exports.getUserPredictions = async (req, res) => {
   }
 };
 
-// Get all predictions for a match
+/* Get all predictions for a specific match */
 exports.getPredictionsByMatch = async (req, res) => {
   try {
     const { matchId } = req.params;
@@ -73,7 +79,7 @@ exports.getPredictionsByMatch = async (req, res) => {
   }
 };
 
-// Evaluate predictions for a finished match and award points
+/* Evaluate all predictions for a finished match and award points to users */
 exports.evaluateMatchPredictions = async (req, res) => {
   try {
     const { matchId } = req.params;

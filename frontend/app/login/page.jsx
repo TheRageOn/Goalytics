@@ -1,3 +1,9 @@
+/*
+ * Login Page
+ * Authenticates users with email/password. Redirects to dashboard based on role.
+ * Includes password visibility toggle and error handling.
+ */
+
 "use client";
 
 import { useState } from "react";
@@ -23,11 +29,11 @@ export default function Login() {
     try {
       const response = await loginUser({ email, password });
 
-      // Save token and user data
+      /* Save authentication data */
       saveToken(response.token);
       saveUser(response.user);
 
-      // Redirect to the correct experience based on role
+      /* Redirect based on user role */
       const destination =
         response.user?.role === "Admin"
           ? "/admin/dashboard"
@@ -42,7 +48,7 @@ export default function Login() {
 
   return (
     <div className="relative min-h-screen bg-[#050816] text-white flex items-center justify-center overflow-hidden px-4">
-      {/* Matching Background Glow from Landing Page */}
+      {/* Background glow effect */}
       <div
         className="
           absolute
@@ -57,7 +63,7 @@ export default function Login() {
         "
       ></div>
 
-      {/* Floating Back to Home Button */}
+      {/* Back to home button */}
       <div className="absolute top-6 left-6 z-10">
         <Link href="/">
           <button className="flex items-center gap-2 px-4 py-2 border border-white/10 bg-white/5 backdrop-blur-md rounded-full text-sm text-gray-300 hover:text-green-400 hover:border-green-400/50 transition">
@@ -67,7 +73,7 @@ export default function Login() {
         </Link>
       </div>
 
-      {/* Animated Glassmorphism Login Card */}
+      {/* Glassmorphic login card */}
       <motion.div
         initial={{ opacity: 0, y: 30 }}
         animate={{ opacity: 1, y: 0 }}
@@ -87,7 +93,7 @@ export default function Login() {
           shadow-2xl
         "
       >
-        {/* Header Text Section */}
+        {/* Card header */}
         <div className="text-center mb-8">
           <motion.h1
             initial={{ scale: 0.95 }}
@@ -102,9 +108,9 @@ export default function Login() {
           </p>
         </div>
 
-        {/* Input Forms Form Group */}
+        {/* Login form */}
         <form onSubmit={handleSubmit} className="space-y-5">
-          {/* Error Message */}
+          {/* Error alert */}
           {error && (
             <motion.div
               initial={{ opacity: 0, y: -10 }}
@@ -115,7 +121,7 @@ export default function Login() {
             </motion.div>
           )}
 
-          {/* Email Input Field */}
+          {/* Email input */}
           <div className="space-y-2">
             <label className="text-xs font-semibold text-gray-400 uppercase tracking-wider block ml-1">
               Email Address
@@ -151,7 +157,7 @@ export default function Login() {
             </div>
           </div>
 
-          {/* Password Input Field */}
+          {/* Password input */}
           <div className="space-y-2">
             <div className="flex justify-between items-center px-1">
               <label className="text-xs font-semibold text-gray-400 uppercase tracking-wider block">
@@ -203,7 +209,7 @@ export default function Login() {
             </div>
           </div>
 
-          {/* Animated Interactive Login Button */}
+          {/* Submit button */}
           <motion.button
             whileHover={!isLoading ? { scale: 1.02 } : {}}
             whileTap={!isLoading ? { scale: 0.98 } : {}}
@@ -242,7 +248,7 @@ export default function Login() {
           </motion.button>
         </form>
 
-        {/* Bottom Navigation Link Toggle */}
+        {/* Link to signup */}
         <p className="mt-8 text-center text-sm text-gray-400">
           Don't have an account?
           <Link

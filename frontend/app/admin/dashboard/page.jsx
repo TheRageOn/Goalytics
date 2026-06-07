@@ -1,3 +1,9 @@
+/*
+ * Admin Dashboard Page
+ * Displays admin overview with stats and quick actions.
+ * Verifies admin role and protects route from unauthorized access.
+ */
+
 "use client";
 
 import { useEffect, useState } from "react";
@@ -13,6 +19,7 @@ export default function AdminDashboard() {
     const token = getToken();
     const user = getUser();
 
+    /* Verify admin authentication and role */
     if (!token || !user || user.role !== "Admin") {
       router.push("/login");
       return;

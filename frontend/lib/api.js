@@ -1,4 +1,10 @@
-// API base URL - update this when deploying
+/*
+ * API Module
+ * Centralized API client for all backend communication.
+ * Handles authentication tokens, request/response processing, and error handling.
+ */
+
+/* API base URL - update when deploying */
 const API_BASE_URL =
   process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000/api";
 
@@ -30,7 +36,7 @@ export async function registerUser(userData) {
 }
 
 /**
- * Login user
+ * Login user with email and password
  * @param {Object} credentials - Login credentials
  * @param {string} credentials.email - User's email
  * @param {string} credentials.password - User's password
@@ -54,20 +60,14 @@ export async function loginUser(credentials) {
   return data;
 }
 
-/**
- * Save auth token to localStorage
- * @param {string} token - JWT token
- */
+/* Save JWT token to localStorage */
 export function saveToken(token) {
   if (typeof window !== "undefined") {
     localStorage.setItem("authToken", token);
   }
 }
 
-/**
- * Get auth token from localStorage
- * @returns {string|null} JWT token or null
- */
+/* Get JWT token from localStorage */
 export function getToken() {
   if (typeof window !== "undefined") {
     return localStorage.getItem("authToken");
@@ -75,29 +75,21 @@ export function getToken() {
   return null;
 }
 
-/**
- * Remove auth token from localStorage
- */
+/* Remove JWT token from localStorage */
 export function removeToken() {
   if (typeof window !== "undefined") {
     localStorage.removeItem("authToken");
   }
 }
 
-/**
- * Save user data to localStorage
- * @param {Object} user - User data
- */
+/* Save user data to localStorage */
 export function saveUser(user) {
   if (typeof window !== "undefined") {
     localStorage.setItem("user", JSON.stringify(user));
   }
 }
 
-/**
- * Get user data from localStorage
- * @returns {Object|null} User data or null
- */
+/* Get user data from localStorage */
 export function getUser() {
   if (typeof window !== "undefined") {
     const user = localStorage.getItem("user");
@@ -106,9 +98,7 @@ export function getUser() {
   return null;
 }
 
-/**
- * Remove user data from localStorage
- */
+/* Remove user data from localStorage */
 export function removeUser() {
   if (typeof window !== "undefined") {
     localStorage.removeItem("user");
@@ -117,6 +107,7 @@ export function removeUser() {
 
 /**
  * Get all matches from backend
+ * @returns {Promise<Object>} Matches data
  */
 export async function fetchMatches() {
   const response = await fetch(`${API_BASE_URL}/matches`);
@@ -128,8 +119,12 @@ export async function fetchMatches() {
 }
 
 /**
- * Create a prediction for a match. Requires auth token.
- * @param {Object} prediction - { matchId, predictedHomeScore, predictedAwayScore }
+ * Create a prediction for a match (requires authentication)
+ * @param {Object} prediction - Prediction data
+ * @param {string} prediction.matchId - Match ID
+ * @param {number} prediction.predictedHomeScore - Predicted home score
+ * @param {number} prediction.predictedAwayScore - Predicted away score
+ * @returns {Promise<Object>} Created prediction
  */
 export async function createPrediction(prediction) {
   const token = getToken();
@@ -151,7 +146,9 @@ export async function createPrediction(prediction) {
 }
 
 /**
- * Fetch a single match by ID
+ * Get a single match by ID
+ * @param {string} id - Match ID
+ * @returns {Promise<Object>} Match data
  */
 export async function fetchMatchById(id) {
   const response = await fetch(`${API_BASE_URL}/matches/${id}`);
@@ -163,7 +160,8 @@ export async function fetchMatchById(id) {
 }
 
 /**
- * Get current user's predictions
+ * Get current user's predictions (requires authentication)
+ * @returns {Promise<Object>} User's predictions
  */
 export async function getUserPredictions() {
   const token = getToken();
@@ -179,7 +177,10 @@ export async function getUserPredictions() {
 }
 
 /**
- * Update an existing prediction
+ * Update an existing prediction (requires authentication)
+ * @param {string} predictionId - Prediction ID
+ * @param {Object} body - Updated prediction data
+ * @returns {Promise<Object>} Updated prediction
  */
 export async function updatePrediction(predictionId, body) {
   const token = getToken();
@@ -201,7 +202,8 @@ export async function updatePrediction(predictionId, body) {
 }
 
 /**
- * Get all groups from backend
+ * Get all tournament groups
+ * @returns {Promise<Object>} Groups data
  */
 export async function fetchGroups() {
   const response = await fetch(`${API_BASE_URL}/matches/groups`);
@@ -213,8 +215,9 @@ export async function fetchGroups() {
 }
 
 /**
- * Admin: create a new match
- * @param {Object} match - match payload
+ * Create a new match (admin only)
+ * @param {Object} match - Match data
+ * @returns {Promise<Object>} Created match
  */
 export async function createMatch(match) {
   const token = getToken();
@@ -235,7 +238,10 @@ export async function createMatch(match) {
 }
 
 /**
- * Admin: update a match
+ * Update a match (admin only)
+ * @param {string} matchId - Match ID
+ * @param {Object} body - Updated match data
+ * @returns {Promise<Object>} Updated match
  */
 export async function updateMatch(matchId, body) {
   const token = getToken();
@@ -256,7 +262,9 @@ export async function updateMatch(matchId, body) {
 }
 
 /**
- * Admin: delete a match
+ * Delete a match (admin only)
+ * @param {string} matchId - Match ID
+ * @returns {Promise<Object>} Deleted match
  */
 export async function deleteMatch(matchId) {
   const token = getToken();
@@ -275,7 +283,8 @@ export async function deleteMatch(matchId) {
 }
 
 /**
- * Admin: get all non-admin users
+ * Get all non-admin users (admin only)
+ * @returns {Promise<Object>} Users data
  */
 export async function getUsers() {
   const token = getToken();
@@ -290,7 +299,11 @@ export async function getUsers() {
   return data;
 }
 
-// Admin: create a new user
+/**
+ * Create a new user (admin only)
+ * @param {Object} userData - User data
+ * @returns {Promise<Object>} Created user
+ */
 export async function createUser(userData) {
   const token = getToken();
   if (!token) throw new Error("Not authenticated");
@@ -307,7 +320,12 @@ export async function createUser(userData) {
   return data;
 }
 
-// Admin: update a user by ID
+/**
+ * Update a user by ID (admin only)
+ * @param {string} userId - User ID
+ * @param {Object} userData - Updated user data
+ * @returns {Promise<Object>} Updated user
+ */
 export async function updateUser(userId, userData) {
   const token = getToken();
   if (!token) throw new Error("Not authenticated");
@@ -324,7 +342,11 @@ export async function updateUser(userId, userData) {
   return data;
 }
 
-// Admin: delete a user and all their data
+/**
+ * Delete a user and all their predictions (admin only)
+ * @param {string} userId - User ID
+ * @returns {Promise<Object>} Deleted user
+ */
 export async function deleteUser(userId) {
   const token = getToken();
   if (!token) throw new Error("Not authenticated");
@@ -337,10 +359,25 @@ export async function deleteUser(userId) {
   return data;
 }
 
-/**
- * Logout user - clear all auth data
- */
+/* Clear all auth data and logout user */
 export function logout() {
   removeToken();
   removeUser();
+}
+
+/**
+ * Get paginated leaderboard
+ * @param {number} page - Page number (default 1)
+ * @param {number} limit - Items per page (default 100)
+ * @returns {Promise<Object>} Leaderboard data with pagination
+ */
+export async function fetchLeaderboard(page = 1, limit = 100) {
+  const response = await fetch(
+    `${API_BASE_URL}/users/leaderboard?page=${page}&limit=${limit}`
+  );
+  const data = await response.json();
+  if (!response.ok) {
+    throw new Error(data.message || "Failed to fetch leaderboard");
+  }
+  return data;
 }

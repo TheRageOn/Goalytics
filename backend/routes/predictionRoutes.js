@@ -1,3 +1,9 @@
+/*
+ * Prediction Routes
+ * User endpoints for creating and updating predictions (protected).
+ * Evaluation and retrieval endpoints for match predictions.
+ */
+
 const express = require("express");
 const router = express.Router();
 
@@ -11,19 +17,19 @@ const {
   evaluateMatchPredictions,
 } = require("../controllers/predictionController");
 
-// Create a prediction (must be authenticated)
+/* POST - Create a prediction (authenticated) */
 router.post("/", protect, createPrediction);
 
-// Update an existing prediction (owner only, before match starts)
+/* PUT - Update a prediction before match starts (authenticated, owner only) */
 router.put("/:id", protect, updatePrediction);
 
-// Get current user's predictions
+/* GET - Get current user's predictions (authenticated) */
 router.get("/user/me", protect, getUserPredictions);
 
-// Get all predictions for a match
+/* GET - Get all predictions for a match (authenticated) */
 router.get("/match/:matchId", protect, getPredictionsByMatch);
 
-// Evaluate predictions for a finished match (could be protected/admin)
+/* POST - Evaluate predictions for finished match (authenticated) */
 router.post("/evaluate/:matchId", protect, evaluateMatchPredictions);
 
 module.exports = router;

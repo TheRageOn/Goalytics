@@ -1,8 +1,13 @@
-const matchService = require("../services/matchService");
+/*
+ * Match Controller
+ * Manages all match-related endpoints for creating, reading, updating, and deleting matches.
+ * Admin endpoints validate user roles and handle auto-evaluation of predictions.
+ */
 
+const matchService = require("../services/matchService");
 const protect = require("../middleware/authMiddleware");
 
-// Admin-only: create a new match
+/* Admin: Create a new match with validation of required fields and scores */
 exports.createMatch = async (req, res) => {
   try {
     const user = req.user;
@@ -34,14 +39,14 @@ exports.createMatch = async (req, res) => {
       }
     }
 
-    //Group is only required for Group Stage matches
+    /* Group is required for Group Stage matches */
     if (payload.stage === "Group Stage" && !payload.group) {
       return res.status(400).json({
         message: "group is required for Group Stage matches",
       });
     }
 
-    // Validate status if provided
+    /* Validate match status */
     if (
       payload.status &&
       !["Not Started", "Live", "Finished"].includes(payload.status)
@@ -51,7 +56,7 @@ exports.createMatch = async (req, res) => {
       });
     }
 
-    // Validate scores if provided
+    /* Validate scores are non-negative */
     if (
       payload.homeScore !== undefined &&
       payload.homeScore !== null &&
@@ -74,7 +79,7 @@ exports.createMatch = async (req, res) => {
       });
     }
 
-    // Default values / parsing
+    /* Set default values and parse scores based on match status */
     if (payload.status === "Live" || payload.status === "Finished") {
       payload.homeScore = (payload.homeScore !== undefined && payload.homeScore !== null && payload.homeScore !== "") ? Number(payload.homeScore) : 0;
       payload.awayScore = (payload.awayScore !== undefined && payload.awayScore !== null && payload.awayScore !== "") ? Number(payload.awayScore) : 0;
@@ -85,6 +90,16 @@ exports.createMatch = async (req, res) => {
     }
 
     const created = await matchService.createMatch(payload);
+
+    /* Auto-evaluate predictions if match is created in Finished status */
+    if (created.status === "Finished") {
+      try {
+        const predictionService = require("../services/predictionService");
+        await predictionService.evaluatePredictionsForMatch(created._id);
+      } catch (evalError) {
+        console.error(`Failed to auto-evaluate predictions for match ${created._id}:`, evalError.message);
+      }
+    }
 
     return res.status(201).json({
       success: true,
@@ -97,7 +112,7 @@ exports.createMatch = async (req, res) => {
   }
 };
 
-// Admin: update match
+/* Admin: Update an existing match and manage prediction evaluation/reset */
 exports.updateMatch = async (req, res) => {
   try {
     const user = req.user;
@@ -111,7 +126,15 @@ exports.updateMatch = async (req, res) => {
     const { id } = req.params;
     const payload = req.body;
 
-    // Validate status if provided
+    /* Fetch current match to check status transitions */
+    const currentMatch = await matchService.fetchMatchById(id);
+    if (!currentMatch) {
+      return res.status(404).json({
+        message: "Match not found",
+      });
+    }
+
+    /* Validate match status */
     if (
       payload.status &&
       !["Not Started", "Live", "Finished"].includes(payload.status)
@@ -121,7 +144,7 @@ exports.updateMatch = async (req, res) => {
       });
     }
 
-    // Validate scores if provided
+    /* Validate scores are non-negative */
     if (
       payload.homeScore !== undefined &&
       payload.homeScore !== null &&
@@ -144,7 +167,7 @@ exports.updateMatch = async (req, res) => {
       });
     }
 
-    // Handle status and score logic for updates
+    /* Handle status and score logic: clear scores for "Not Started", set defaults for others */
     if (payload.status === "Not Started") {
       payload.homeScore = null;
       payload.awayScore = null;
@@ -161,12 +184,38 @@ exports.updateMatch = async (req, res) => {
       }
     }
 
+    /* Detect if status is changing FROM Finished to another state */
+    const isChangingFromFinished = currentMatch.status === "Finished" && 
+                                   payload.status && 
+                                   payload.status !== "Finished";
+
     const updated = await matchService.updateMatch(id, payload);
 
     if (!updated) {
       return res.status(404).json({
         message: "Match not found",
       });
+    }
+
+    /* Reset predictions if match reverts from Finished state */
+    if (isChangingFromFinished) {
+      try {
+        const predictionService = require("../services/predictionService");
+        const resetResult = await predictionService.resetPredictionsForMatch(id);
+        console.log(`Reset ${resetResult.reset} predictions for match ${id} due to status change from Finished`);
+      } catch (resetError) {
+        console.error(`Failed to reset predictions for match ${id}:`, resetError.message);
+      }
+    }
+
+    /* Auto-evaluate predictions if match is updated to Finished */
+    if (updated.status === "Finished") {
+      try {
+        const predictionService = require("../services/predictionService");
+        await predictionService.evaluatePredictionsForMatch(id);
+      } catch (evalError) {
+        console.error(`Failed to auto-evaluate predictions for match ${id}:`, evalError.message);
+      }
     }
 
     return res.status(200).json({
@@ -180,7 +229,7 @@ exports.updateMatch = async (req, res) => {
   }
 };
 
-// Admin: delete match
+/* Admin: Delete a match and associated predictions */
 exports.deleteMatch = async (req, res) => {
   try {
     const user = req.user;
@@ -200,7 +249,7 @@ exports.deleteMatch = async (req, res) => {
   }
 };
 
-// Return all matches with optional filters
+/* Get all matches with optional group or status filters */
 exports.getAllMatches = async (req, res) => {
   try {
     const { group, status } = req.query;
@@ -218,7 +267,7 @@ exports.getAllMatches = async (req, res) => {
   }
 };
 
-// Return a single match by ID
+/* Get a single match by ID */
 exports.getMatchById = async (req, res) => {
   try {
     const { id } = req.params;
@@ -241,7 +290,7 @@ exports.getMatchById = async (req, res) => {
   }
 };
 
-// Return all matches for a specific group
+/* Get all matches for a specific group */
 exports.getMatchesByGroup = async (req, res) => {
   try {
     const { groupName } = req.params;
@@ -259,7 +308,7 @@ exports.getMatchesByGroup = async (req, res) => {
   }
 };
 
-// Return groups and their teams
+/* Get all tournament groups and their teams */
 exports.getGroups = async (req, res) => {
   try {
     const groups = await matchService.fetchGroups();
@@ -276,7 +325,7 @@ exports.getGroups = async (req, res) => {
   }
 };
 
-// Return upcoming matches
+/* Get upcoming matches from current date forward */
 exports.getUpcomingMatches = async (req, res) => {
   try {
     const matches = await matchService.fetchUpcomingMatches();

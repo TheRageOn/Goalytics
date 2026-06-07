@@ -1,3 +1,8 @@
+/*
+ * Database Configuration
+ * Establishes MongoDB connection using Mongoose with error handling.
+ */
+
 const mongoose = require("mongoose");
 
 const connectDB = async () => {

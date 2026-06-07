@@ -1,21 +1,26 @@
+/*
+ * Authentication Service
+ * Handles user registration and login logic including validation, password hashing, and JWT token generation.
+ * Admin account creation is triggered on first successful login using ADMIN_EMAIL and ADMIN_PASSWORD.
+ */
+
 const User = require("../model/User");
 const bcrypt = require("bcryptjs");
 const generateToken = require("../utils/generateToken");
 
-// Internal helper validation functions
+/* Validate email format */
 const validateEmail = (email) => {
   const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
   return emailRegex.test(email);
 };
 
+/* Validate password strength: min 6 chars, uppercase, lowercase, digit, special char */
 const validatePassword = (password) => {
   const passwordRegex = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&]).{6,}$/;
   return passwordRegex.test(password);
 };
 
-/**
- * Business logic for user registration
- */
+/* Register a new user with email, password, name, and gender */
 exports.registerUser = async ({ fullName, email, gender, password }) => {
   if (!validateEmail(email)) {
     throw { status: 400, message: "Invalid email format" };
@@ -29,6 +34,7 @@ exports.registerUser = async ({ fullName, email, gender, password }) => {
     };
   }
 
+  /* Prevent registration with reserved admin email */
   if (email === process.env.ADMIN_EMAIL) {
     throw { status: 400, message: "Admin email is reserved" };
   }
@@ -38,11 +44,10 @@ exports.registerUser = async ({ fullName, email, gender, password }) => {
     throw { status: 400, message: "User already exists" };
   }
 
-  // Hash password
+  /* Hash password and save new user */
   const salt = await bcrypt.genSalt(10);
   const hashedPassword = await bcrypt.hash(password, salt);
 
-  // Save to database
   const user = await User.create({
     fullName,
     email,
@@ -50,7 +55,6 @@ exports.registerUser = async ({ fullName, email, gender, password }) => {
     password: hashedPassword,
   });
 
-  // Generate token
   const token = generateToken(user._id);
 
   return {
@@ -65,16 +69,14 @@ exports.registerUser = async ({ fullName, email, gender, password }) => {
   };
 };
 
-/**
- * Business logic for user login
- */
+/* Login user with email/password or auto-create admin on first successful admin login */
 exports.loginUser = async ({ email, password }) => {
   const adminEmail = process.env.ADMIN_EMAIL;
   const adminPassword = process.env.ADMIN_PASSWORD;
 
-  // Admin login is backed by env variables. If admin does not exist in DB,
-  // create the admin account on first successful login.
   let user = await User.findOne({ email });
+  
+  /* Create admin account on first successful admin login */
   if (!user) {
     if (email === adminEmail && password === adminPassword) {
       const salt = await bcrypt.genSalt(10);
