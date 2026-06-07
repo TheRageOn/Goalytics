@@ -82,7 +82,7 @@ exports.loginUser = async ({ email, password }) => {
       user = await User.create({
         fullName: "Admin",
         email,
-        gender: "other",
+        gender: "male",
         password: hashedPassword,
         role: "Admin",
       });

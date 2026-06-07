@@ -21,7 +21,7 @@ app.use(cors());
 app.use(express.json());
 
 // routes
-
+app.use("/api/users", require("./routes/userRoutes"));
 app.use("/api/auth", require("./routes/authRoutes"));
 app.use("/api/matches", require("./routes/matchRoutes"));
 app.use("/api/predictions", require("./routes/predictionRoutes"));

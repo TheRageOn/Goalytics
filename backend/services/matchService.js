@@ -53,3 +53,28 @@ exports.fetchGroups = async () => {
         .map(([name, flag]) => ({ name, flag })),
     }));
 };
+
+// Create a new match document
+exports.createMatch = async (matchData) => {
+  const Match = require("../model/Match");
+  const match = new Match(matchData);
+  return match.save();
+};
+
+// Update a match by id
+exports.updateMatch = async (id, update) => {
+  const Match = require("../model/Match");
+  return Match.findByIdAndUpdate(id, update, {
+    new: true,
+    runValidators: true,
+  }).lean();
+};
+
+// Delete a match by id
+exports.deleteMatch = async (id) => {
+  const Match = require("../model/Match");
+  const Prediction = require("../model/Prediction");
+  // Delete all predictions associated with the match
+  await Prediction.deleteMany({ match: id });
+  return Match.findByIdAndDelete(id).lean();
+};

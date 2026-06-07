@@ -1,5 +1,6 @@
 "use client";
 
+import { useState, useEffect } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { LogOut } from "lucide-react";
@@ -18,7 +19,15 @@ function classNames(...classes) {
 export default function AdminNavBar() {
   const pathname = usePathname();
   const router = useRouter();
-  const user = getUser();
+
+  // Prevent SSR/client mismatch — only read localStorage after mount
+  const [mounted, setMounted] = useState(false);
+  const [user, setUser] = useState(null);
+
+  useEffect(() => {
+    setMounted(true);
+    setUser(getUser());
+  }, []);
 
   const handleLogout = () => {
     logout();
@@ -53,9 +62,11 @@ export default function AdminNavBar() {
         </nav>
 
         <div className="flex items-center gap-4">
-          {user && (
+          {/* Only render user info after client mount to avoid SSR mismatch */}
+          {mounted && user && (
             <div className="text-sm text-gray-300">
-              Signed in as <span className="text-white">{user.name}</span>
+              Signed in as{" "}
+              <span className="text-white font-medium">{user.name}</span>
             </div>
           )}
           <button

@@ -39,7 +39,9 @@ const matchSchema = new mongoose.Schema(
 
     group: {
       type: String,
-      required: true,
+      required: function () {
+        return this.stage === "Group Stage";
+      },
     },
 
     stage: {

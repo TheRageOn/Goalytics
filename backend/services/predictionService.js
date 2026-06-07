@@ -79,10 +79,11 @@ exports.updatePrediction = async ({
 };
 
 exports.getPredictionsForUser = async (userId) => {
-  return Prediction.find({ user: userId })
+  const predictions = await Prediction.find({ user: userId })
     .populate("match")
     .sort({ createdAt: -1 })
     .lean();
+  return predictions.filter((p) => p.match !== null && p.match !== undefined);
 };
 
 exports.getPredictionsByMatch = async (matchId) => {

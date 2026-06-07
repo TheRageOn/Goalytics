@@ -275,6 +275,69 @@ export async function deleteMatch(matchId) {
 }
 
 /**
+ * Admin: get all non-admin users
+ */
+export async function getUsers() {
+  const token = getToken();
+  if (!token) throw new Error("Not authenticated");
+
+  const response = await fetch(`${API_BASE_URL}/users`, {
+    headers: { Authorization: `Bearer ${token}` },
+  });
+
+  const data = await response.json();
+  if (!response.ok) throw new Error(data.message || "Failed to fetch users");
+  return data;
+}
+
+// Admin: create a new user
+export async function createUser(userData) {
+  const token = getToken();
+  if (!token) throw new Error("Not authenticated");
+  const response = await fetch(`${API_BASE_URL}/users`, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      Authorization: `Bearer ${token}`,
+    },
+    body: JSON.stringify(userData),
+  });
+  const data = await response.json();
+  if (!response.ok) throw new Error(data.message || "Failed to create user");
+  return data;
+}
+
+// Admin: update a user by ID
+export async function updateUser(userId, userData) {
+  const token = getToken();
+  if (!token) throw new Error("Not authenticated");
+  const response = await fetch(`${API_BASE_URL}/users/${userId}`, {
+    method: "PUT",
+    headers: {
+      "Content-Type": "application/json",
+      Authorization: `Bearer ${token}`,
+    },
+    body: JSON.stringify(userData),
+  });
+  const data = await response.json();
+  if (!response.ok) throw new Error(data.message || "Failed to update user");
+  return data;
+}
+
+// Admin: delete a user and all their data
+export async function deleteUser(userId) {
+  const token = getToken();
+  if (!token) throw new Error("Not authenticated");
+  const response = await fetch(`${API_BASE_URL}/users/${userId}`, {
+    method: "DELETE",
+    headers: { Authorization: `Bearer ${token}` },
+  });
+  const data = await response.json();
+  if (!response.ok) throw new Error(data.message || "Failed to delete user");
+  return data;
+}
+
+/**
  * Logout user - clear all auth data
  */
 export function logout() {
