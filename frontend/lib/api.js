@@ -213,6 +213,68 @@ export async function fetchGroups() {
 }
 
 /**
+ * Admin: create a new match
+ * @param {Object} match - match payload
+ */
+export async function createMatch(match) {
+  const token = getToken();
+  if (!token) throw new Error("Not authenticated");
+
+  const response = await fetch(`${API_BASE_URL}/matches`, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      Authorization: `Bearer ${token}`,
+    },
+    body: JSON.stringify(match),
+  });
+
+  const data = await response.json();
+  if (!response.ok) throw new Error(data.message || "Failed to create match");
+  return data;
+}
+
+/**
+ * Admin: update a match
+ */
+export async function updateMatch(matchId, body) {
+  const token = getToken();
+  if (!token) throw new Error("Not authenticated");
+
+  const response = await fetch(`${API_BASE_URL}/matches/${matchId}`, {
+    method: "PUT",
+    headers: {
+      "Content-Type": "application/json",
+      Authorization: `Bearer ${token}`,
+    },
+    body: JSON.stringify(body),
+  });
+
+  const data = await response.json();
+  if (!response.ok) throw new Error(data.message || "Failed to update match");
+  return data;
+}
+
+/**
+ * Admin: delete a match
+ */
+export async function deleteMatch(matchId) {
+  const token = getToken();
+  if (!token) throw new Error("Not authenticated");
+
+  const response = await fetch(`${API_BASE_URL}/matches/${matchId}`, {
+    method: "DELETE",
+    headers: {
+      Authorization: `Bearer ${token}`,
+    },
+  });
+
+  const data = await response.json();
+  if (!response.ok) throw new Error(data.message || "Failed to delete match");
+  return data;
+}
+
+/**
  * Logout user - clear all auth data
  */
 export function logout() {

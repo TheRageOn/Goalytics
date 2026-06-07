@@ -3,7 +3,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import { motion } from "framer-motion";
-import Navbar from "@/components/NavBar";
 import { fetchMatches, getToken, getUser, createPrediction } from "@/lib/api";
 
 const PAGE_SIZE = 10;
@@ -86,7 +85,7 @@ export default function Matches() {
     return filteredMatches.slice(start, start + PAGE_SIZE);
   }, [filteredMatches, page]);
 
-  function MatchCard({ match, isOpen, onToggle }) {
+  function MatchCard({ match, isOpen }) {
     const [submitting, setSubmitting] = useState(false);
     const [message, setMessage] = useState("");
 
@@ -174,7 +173,7 @@ export default function Matches() {
             </div>
             <div className="mt-3">
               <button
-                onClick={() => router.push(`/matches/${match._id}`)}
+                onClick={() => router.push(`/user/matches/${match._id}`)}
                 className="rounded-full bg-indigo-600 px-4 py-2 text-sm font-medium hover:bg-indigo-700"
               >
                 View details & predict
@@ -280,114 +279,116 @@ export default function Matches() {
   }
 
   return (
-    <div className="min-h-screen bg-[#050816] text-white">
-      <Navbar />
-      <main className="max-w-6xl mx-auto px-6 py-10">
-        <motion.section
-          initial={{ opacity: 0, y: 12 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.6 }}
-          className="mb-8"
-        >
-          <p className="text-sm uppercase tracking-[0.35em] text-green-400">
-            Matchday
-          </p>
-          <h1 className="mt-3 text-4xl md:text-5xl font-bold">
-            All matches in date order
-          </h1>
-          <p className="mt-4 text-gray-400 max-w-2xl">
-            Browse every fixture with team flags, venues, and status in an easy
-            paginated listing.
-          </p>
-        </motion.section>
+    <div className="space-y-10">
+      <motion.section
+        initial={{ opacity: 0, y: 12 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.6 }}
+        className="mb-8"
+      >
+        <p className="text-sm uppercase tracking-[0.35em] text-green-400">
+          Matchday
+        </p>
+        <h1 className="mt-3 text-4xl md:text-5xl font-bold">
+          All matches in date order
+        </h1>
+        <p className="mt-4 text-gray-400 max-w-2xl">
+          Browse every fixture with team flags, venues, and status in an easy
+          paginated listing.
+        </p>
+      </motion.section>
 
-        <div className="mb-8 flex flex-col gap-4 md:flex-row md:items-center md:justify-end">
-          <div className="flex items-center gap-3 md:ml-auto">
-            <label className="text-sm text-gray-300">Stage</label>
-            <select
-              value={selectedStage}
-              onChange={(e) => {
-                setSelectedStage(e.target.value);
-                setPage(1);
-              }}
-              className="rounded-full bg-white/5 px-4 py-2 text-sm text-white border border-white/10 focus:outline-none focus:ring-2 focus:ring-green-400"
-            >
-              {STAGE_OPTIONS.map((stage) => (
-                <option
-                  key={stage}
-                  value={stage}
-                  className="bg-[#050816] text-white"
-                >
-                  {stage}
-                </option>
-              ))}
-            </select>
+      <div className="mb-8 flex flex-col gap-4 md:flex-row md:items-center md:justify-end">
+        <div className="flex items-center gap-3 md:ml-auto">
+          <label className="text-sm text-gray-300">Stage</label>
+          <select
+            value={selectedStage}
+            onChange={(e) => {
+              setSelectedStage(e.target.value);
+              setPage(1);
+            }}
+            className="rounded-full bg-white/5 px-4 py-2 text-sm text-white border border-white/10 focus:outline-none focus:ring-2 focus:ring-green-400"
+          >
+            {STAGE_OPTIONS.map((stage) => (
+              <option
+                key={stage}
+                value={stage}
+                className="bg-[#050816] text-white"
+              >
+                {stage}
+              </option>
+            ))}
+          </select>
+        </div>
+      </div>
+
+      {loading ? (
+        <div className="rounded-3xl border border-white/10 bg-white/5 p-12 text-center text-gray-300">
+          Loading matches...
+        </div>
+      ) : error ? (
+        <div className="rounded-3xl border border-red-500/20 bg-red-500/10 p-8 text-center text-red-300">
+          {error}
+        </div>
+      ) : (
+        <div className="space-y-6">
+          <div className="grid grid-cols-1 gap-4">
+            {currentMatches.map((match) => (
+              <MatchWrapper key={match._id} match={match} />
+            ))}
+          </div>
+
+          <div className="flex flex-col gap-3 items-center justify-between rounded-3xl border border-white/10 bg-white/5 px-5 py-4 md:flex-row">
+            <p className="text-sm text-gray-400">
+              Showing {currentMatches.length} of {filteredMatches.length}{" "}
+              matches
+            </p>
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                onClick={() => setPage((prev) => Math.max(1, prev - 1))}
+                disabled={page === 1}
+                className="rounded-full border border-white/10 px-4 py-2 text-sm transition disabled:cursor-not-allowed disabled:opacity-40 hover:bg-white/10"
+              >
+                Previous
+              </button>
+              <span className="text-sm text-gray-300">
+                Page {page} of {totalPages}
+              </span>
+              <button
+                type="button"
+                onClick={() =>
+                  setPage((prev) => Math.min(totalPages, prev + 1))
+                }
+                disabled={page === totalPages}
+                className="rounded-full border border-white/10 px-4 py-2 text-sm transition disabled:cursor-not-allowed disabled:opacity-40 hover:bg-white/10"
+              >
+                Next
+              </button>
+            </div>
           </div>
         </div>
-
-        {loading ? (
-          <div className="rounded-3xl border border-white/10 bg-white/5 p-12 text-center text-gray-300">
-            Loading matches...
-          </div>
-        ) : error ? (
-          <div className="rounded-3xl border border-red-500/20 bg-red-500/10 p-8 text-center text-red-300">
-            {error}
-          </div>
-        ) : (
-          <div className="space-y-6">
-            <div className="grid grid-cols-1 gap-4">
-              {currentMatches.map((match) => (
-                <MatchWrapper key={match._id} match={match} />
-              ))}
-            </div>
-
-            <div className="flex flex-col gap-3 items-center justify-between rounded-3xl border border-white/10 bg-white/5 px-5 py-4 md:flex-row">
-              <p className="text-sm text-gray-400">
-                Showing {currentMatches.length} of {filteredMatches.length}{" "}
-                matches
-              </p>
-              <div className="flex items-center gap-2">
-                <button
-                  type="button"
-                  onClick={() => setPage((prev) => Math.max(1, prev - 1))}
-                  disabled={page === 1}
-                  className="rounded-full border border-white/10 px-4 py-2 text-sm transition disabled:cursor-not-allowed disabled:opacity-40 hover:bg-white/10"
-                >
-                  Previous
-                </button>
-                <span className="text-sm text-gray-300">
-                  Page {page} of {totalPages}
-                </span>
-                <button
-                  type="button"
-                  onClick={() =>
-                    setPage((prev) => Math.min(totalPages, prev + 1))
-                  }
-                  disabled={page === totalPages}
-                  className="rounded-full border border-white/10 px-4 py-2 text-sm transition disabled:cursor-not-allowed disabled:opacity-40 hover:bg-white/10"
-                >
-                  Next
-                </button>
-              </div>
-            </div>
-          </div>
-        )}
-      </main>
+      )}
     </div>
   );
 
-  // MatchWrapper keeps open state at page level
   function MatchWrapper({ match }) {
     const [openId, setOpenId] = useState(null);
     const isOpen = openId === match._id;
 
     return (
       <div>
-        <MatchCard
-          match={match}
-          isOpen={isOpen}
-          onToggle={(id) => setOpenId((prev) => (prev === id ? null : id))}
-        />
+        <MatchCard match={match} isOpen={isOpen} />
+        <div className="mt-3">
+          <button
+            onClick={() =>
+              setOpenId((prev) => (prev === match._id ? null : match._id))
+            }
+            className="rounded-full bg-white/5 px-4 py-2 text-sm font-semibold text-white hover:bg-white/10 transition"
+          >
+            {isOpen ? "Hide details" : "Show details"}
+          </button>
+        </div>
       </div>
     );
   }

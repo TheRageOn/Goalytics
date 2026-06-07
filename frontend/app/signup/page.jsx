@@ -74,8 +74,8 @@ export default function Signup() {
       saveToken(response.token);
       saveUser(response.user);
 
-      // Redirect to dashboard or home
-      router.push("/dashboard");
+      // New users land in the user dashboard
+      router.push("/user/dashboard");
     } catch (err) {
       setError(err.message || "Registration failed. Please try again.");
     } finally {

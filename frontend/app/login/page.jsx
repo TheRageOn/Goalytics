@@ -22,13 +22,17 @@ export default function Login() {
 
     try {
       const response = await loginUser({ email, password });
-      
+
       // Save token and user data
       saveToken(response.token);
       saveUser(response.user);
 
-      // Redirect to dashboard or home
-      router.push("/dashboard");
+      // Redirect to the correct experience based on role
+      const destination =
+        response.user?.role === "Admin"
+          ? "/admin/dashboard"
+          : "/user/dashboard";
+      router.push(destination);
     } catch (err) {
       setError(err.message || "Login failed. Please try again.");
     } finally {

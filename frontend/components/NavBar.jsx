@@ -6,10 +6,10 @@ import { LogOut } from "lucide-react";
 import { logout } from "@/lib/api";
 
 const navItems = [
-  { label: "Dashboard", href: "/dashboard" },
-  { label: "Groups", href: "/groups" },
-  { label: "Matches", href: "/matches" },
-  { label: "My Predictions", href: "/predictions" },
+  { label: "Dashboard", href: "/user/dashboard" },
+  { label: "Groups", href: "/user/groups" },
+  { label: "Matches", href: "/user/matches" },
+  { label: "My Predictions", href: "/user/predictions" },
 ];
 
 function classNames(...classes) {
