@@ -807,11 +807,8 @@ export default function ProfilePage() {
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.5 }}
-          className="space-y-2"
+          className="space-y-2 pt-2"
         >
-          <p className="text-[9px] sm:text-[10px] font-bold uppercase tracking-[0.35em] text-emerald-400">
-            Account
-          </p>
           <h1 className="text-2xl sm:text-3xl lg:text-4xl font-black tracking-tight text-white">
             My Profile
           </h1>

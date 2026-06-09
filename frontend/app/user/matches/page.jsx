@@ -103,6 +103,14 @@ function MatchStatusAction({ match, onNavigate }) {
   if (match.status === "Live") {
     return (
       <div className="flex flex-col items-center gap-1.5">
+        {/* Live score */}
+        {match.homeScore !== null && match.homeScore !== undefined && (
+          <div className="flex items-center gap-1.5 text-xl sm:text-2xl font-black tabular-nums text-white">
+            <span>{match.homeScore}</span>
+            <span className="text-red-400 text-base">–</span>
+            <span>{match.awayScore}</span>
+          </div>
+        )}
         <LiveBadge elapsed={match.elapsed} />
       </div>
     );
@@ -112,7 +120,7 @@ function MatchStatusAction({ match, onNavigate }) {
     return (
       <div className="flex flex-col items-center gap-1">
         {match.homeScore !== null && match.homeScore !== undefined && (
-          <div className="flex items-center gap-2 text-2xl font-black tabular-nums text-white">
+          <div className="flex items-center gap-2 text-xl sm:text-2xl font-black tabular-nums text-white">
             <span>{match.homeScore}</span>
             <span className="text-gray-600 text-lg">–</span>
             <span>{match.awayScore}</span>
@@ -125,11 +133,11 @@ function MatchStatusAction({ match, onNavigate }) {
     );
   }
 
-  /* "Not Started" — always show the button so users can view & predict */
+  /* "Not Started" — always show the button */
   return (
     <button
       onClick={onNavigate}
-      className="rounded-xl bg-indigo-600 hover:bg-indigo-500 px-4 py-2.5 text-xs font-bold text-white transition-colors shadow-[0_4px_16px_rgba(99,102,241,0.25)] whitespace-nowrap"
+      className="rounded-xl bg-indigo-600 hover:bg-indigo-500 px-3 sm:px-4 py-2 sm:py-2.5 text-[11px] sm:text-xs font-bold text-white transition-colors shadow-[0_4px_16px_rgba(99,102,241,0.25)] whitespace-nowrap"
     >
       {isPredictable ? "View & Predict" : "View Match"}
     </button>
@@ -167,12 +175,12 @@ function MatchCard({ match }) {
         </div>
 
         {/* Teams + centre */}
-        <div className="grid grid-cols-3 sm:grid-cols-[1fr_auto_1fr] items-center gap-3 sm:gap-4">
+        <div className="grid grid-cols-[1fr_auto_1fr] items-center gap-2 sm:gap-4">
           <div className="flex flex-col items-center gap-1.5 sm:gap-2 text-center">
-            <div className="flex h-12 sm:h-14 md:h-16 w-12 sm:w-14 md:w-16 items-center justify-center rounded-xl bg-white/5 ring-1 ring-white/6">
+            <div className="flex h-10 w-10 sm:h-14 md:h-16 sm:w-14 md:w-16 items-center justify-center rounded-xl bg-white/5 ring-1 ring-white/6">
               {renderFlag(match.homeTeamFlag)}
             </div>
-            <span className="text-[11px] sm:text-sm font-bold text-white leading-tight line-clamp-2">
+            <span className="text-[10px] sm:text-sm font-bold text-white leading-tight line-clamp-2">
               {match.homeTeam}
             </span>
             <span className="text-[8px] sm:text-[9px] text-gray-600 uppercase tracking-widest font-semibold">
@@ -180,7 +188,7 @@ function MatchCard({ match }) {
             </span>
           </div>
 
-          <div className="flex flex-col items-center gap-1 min-w-fit">
+          <div className="flex flex-col items-center gap-1 px-1 sm:px-2">
             <MatchStatusAction
               match={match}
               onNavigate={() => router.push(`/user/matches/${match._id}`)}
@@ -188,10 +196,10 @@ function MatchCard({ match }) {
           </div>
 
           <div className="flex flex-col items-center gap-1.5 sm:gap-2 text-center">
-            <div className="flex h-12 sm:h-14 md:h-16 w-12 sm:w-14 md:w-16 items-center justify-center rounded-xl bg-white/5 ring-1 ring-white/6">
+            <div className="flex h-10 w-10 sm:h-14 md:h-16 sm:w-14 md:w-16 items-center justify-center rounded-xl bg-white/5 ring-1 ring-white/6">
               {renderFlag(match.awayTeamFlag)}
             </div>
-            <span className="text-[11px] sm:text-sm font-bold text-white leading-tight line-clamp-2">
+            <span className="text-[10px] sm:text-sm font-bold text-white leading-tight line-clamp-2">
               {match.awayTeam}
             </span>
             <span className="text-[8px] sm:text-[9px] text-gray-600 uppercase tracking-widest font-semibold">
