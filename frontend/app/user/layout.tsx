@@ -6,7 +6,7 @@
 
 import NavBar from "@/components/NavBar";
 
-export default function UserLayout({ children }) {
+export default function UserLayout({ children }: { children: React.ReactNode }) {
   return (
     <div className="min-h-screen bg-[#050816] text-white flex flex-col">
       <NavBar />

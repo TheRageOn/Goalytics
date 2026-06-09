@@ -381,3 +381,194 @@ export async function fetchLeaderboard(page = 1, limit = 100) {
   }
   return data;
 }
+
+/**
+ * Change user password (requires authentication)
+ * @param {Object} passwords - Password data
+ * @param {string} passwords.currentPassword - Current password
+ * @param {string} passwords.newPassword - New password
+ * @param {string} passwords.confirmPassword - Confirm new password
+ * @returns {Promise<Object>} Success message
+ */
+export async function changePassword(passwords) {
+  const token = getToken();
+  if (!token) throw new Error("Not authenticated");
+
+  const response = await fetch(`${API_BASE_URL}/auth/change-password`, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      Authorization: `Bearer ${token}`,
+    },
+    body: JSON.stringify(passwords),
+  });
+
+  const data = await response.json();
+  if (!response.ok) {
+    throw new Error(data.message || "Failed to change password");
+  }
+  return data;
+}
+
+/**
+ * Get available withdrawal options for user (requires authentication)
+ * @returns {Promise<Object>} Available withdrawal tiers and current points
+ */
+export async function getWithdrawalOptions() {
+  const token = getToken();
+  if (!token) throw new Error("Not authenticated");
+
+  const response = await fetch(`${API_BASE_URL}/withdrawals/options`, {
+    headers: { Authorization: `Bearer ${token}` },
+  });
+
+  const data = await response.json();
+  if (!response.ok) {
+    throw new Error(data.message || "Failed to fetch withdrawal options");
+  }
+  return data;
+}
+
+/**
+ * Create a withdrawal request (requires authentication)
+ * @param {Object} withdrawalData - Withdrawal data
+ * @param {number} withdrawalData.pointsWithdrawn - Points to withdraw
+ * @param {string} withdrawalData.esewaId - 10-digit Esewa phone number
+ * @param {string} withdrawalData.accountHolderName - Full name for Esewa account
+ * @returns {Promise<Object>} Created withdrawal request
+ */
+export async function createWithdrawal(withdrawalData) {
+  const token = getToken();
+  if (!token) throw new Error("Not authenticated");
+
+  const response = await fetch(`${API_BASE_URL}/withdrawals`, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      Authorization: `Bearer ${token}`,
+    },
+    body: JSON.stringify(withdrawalData),
+  });
+
+  const data = await response.json();
+  if (!response.ok) {
+    throw new Error(data.message || "Failed to create withdrawal request");
+  }
+  return data;
+}
+
+/**
+ * Get user's withdrawal history (requires authentication)
+ * @returns {Promise<Object>} User's withdrawal requests
+ */
+export async function getUserWithdrawals() {
+  const token = getToken();
+  if (!token) throw new Error("Not authenticated");
+
+  const response = await fetch(`${API_BASE_URL}/withdrawals/history`, {
+    headers: { Authorization: `Bearer ${token}` },
+  });
+
+  const data = await response.json();
+  if (!response.ok) {
+    throw new Error(data.message || "Failed to fetch withdrawal history");
+  }
+  return data;
+}
+
+/**
+ * Get all pending withdrawals (admin only)
+ * @returns {Promise<Object>} All pending withdrawal requests
+ */
+export async function getPendingWithdrawals() {
+  const token = getToken();
+  if (!token) throw new Error("Not authenticated");
+
+  const response = await fetch(`${API_BASE_URL}/withdrawals/admin/pending`, {
+    headers: { Authorization: `Bearer ${token}` },
+  });
+
+  const data = await response.json();
+  if (!response.ok) {
+    throw new Error(data.message || "Failed to fetch pending withdrawals");
+  }
+  return data;
+}
+
+/**
+ * Get all withdrawals with filters (admin only)
+ * @param {string} status - Filter by status (pending, completed, rejected)
+ * @param {number} page - Page number
+ * @param {number} limit - Items per page
+ * @returns {Promise<Object>} Withdrawals with pagination
+ */
+export async function getAllWithdrawals(status = null, page = 1, limit = 10) {
+  const token = getToken();
+  if (!token) throw new Error("Not authenticated");
+
+  let url = `${API_BASE_URL}/withdrawals/admin/all?page=${page}&limit=${limit}`;
+  if (status) {
+    url += `&status=${status}`;
+  }
+
+  const response = await fetch(url, {
+    headers: { Authorization: `Bearer ${token}` },
+  });
+
+  const data = await response.json();
+  if (!response.ok) {
+    throw new Error(data.message || "Failed to fetch withdrawals");
+  }
+  return data;
+}
+
+/**
+ * Get withdrawal details (admin only)
+ * @param {string} withdrawalId - Withdrawal ID
+ * @returns {Promise<Object>} Withdrawal details with user info
+ */
+export async function getWithdrawalDetails(withdrawalId) {
+  const token = getToken();
+  if (!token) throw new Error("Not authenticated");
+
+  const response = await fetch(
+    `${API_BASE_URL}/withdrawals/admin/${withdrawalId}`,
+    {
+      headers: { Authorization: `Bearer ${token}` },
+    }
+  );
+
+  const data = await response.json();
+  if (!response.ok) {
+    throw new Error(data.message || "Failed to fetch withdrawal details");
+  }
+  return data;
+}
+
+/**
+ * Update withdrawal status to completed (admin only)
+ * @param {string} withdrawalId - Withdrawal ID
+ * @returns {Promise<Object>} Updated withdrawal
+ */
+export async function updateWithdrawalStatus(withdrawalId) {
+  const token = getToken();
+  if (!token) throw new Error("Not authenticated");
+
+  const response = await fetch(
+    `${API_BASE_URL}/withdrawals/admin/${withdrawalId}/status`,
+    {
+      method: "PUT",
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${token}`,
+      },
+      body: JSON.stringify({}),
+    }
+  );
+
+  const data = await response.json();
+  if (!response.ok) {
+    throw new Error(data.message || "Failed to complete withdrawal");
+  }
+  return data;
+}

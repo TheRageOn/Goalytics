@@ -16,6 +16,7 @@ const navItems = [
   { label: "Dashboard", href: "/admin/dashboard" },
   { label: "Matches", href: "/admin/matches" },
   { label: "Users", href: "/admin/users" },
+  { label: "Withdrawals", href: "/admin/withdrawals" },
 ];
 
 /* Combine CSS class names conditionally */

@@ -6,7 +6,7 @@
 
 import AdminNavBar from "@/components/AdminNavBar";
 
-export default function AdminLayout({ children }) {
+export default function AdminLayout({ children }: { children: React.ReactNode }) {
   return (
     <div className="min-h-screen bg-[#050816] text-white flex flex-col">
       <AdminNavBar />
