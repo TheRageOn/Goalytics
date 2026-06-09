@@ -30,20 +30,22 @@ exports.fetchUpcomingMatches = async () => {
     .lean();
 };
 
-/* Build tournament groups from matches with unique teams per group */
+/* Build tournament groups from Group Stage matches only */
 exports.fetchGroups = async () => {
-  const matches = await Match.find().lean();
+  const matches = await Match.find({ stage: "Group Stage" }).lean();
   const groupMap = {};
 
   matches.forEach((match) => {
-    const groupName = match.group || "Unknown";
-    if (!groupMap[groupName]) groupMap[groupName] = {};
+    /* Skip matches with no group assigned */
+    if (!match.group) return;
+
+    if (!groupMap[match.group]) groupMap[match.group] = {};
 
     /* Add team to group if not already present */
     const addTeam = (team, flag) => {
       if (!team) return;
-      if (!groupMap[groupName][team]) {
-        groupMap[groupName][team] = flag || null;
+      if (!groupMap[match.group][team]) {
+        groupMap[match.group][team] = flag || null;
       }
     };
 

@@ -11,10 +11,10 @@ const rateLimit = require("express-rate-limit");
 const { register, login, changePassword } = require("../controllers/authController");
 const authMiddleware = require("../middleware/authMiddleware");
 
-/* Rate limiter: max 10 attempts per 15 minutes per IP */
+/* Rate limiter: max 50 attempts per 15 minutes per IP */
 const authLimiter = rateLimit({
   windowMs: 15 * 60 * 1000,
-  max: 10,
+  max: 50,
   message: { message: "Too many attempts. Please try again after 15 minutes." },
   standardHeaders: true,
   legacyHeaders: false,
