@@ -98,7 +98,7 @@ function LiveBadge({ elapsed, compact = false }) {
 function MatchStatusAction({ match, onNavigate }) {
   const now = new Date();
   const matchDate = new Date(match.matchDate);
-  const isPredictable = matchDate > now && match.status === "NS";
+  const isPredictable = matchDate > now && match.status === "Not Started";
 
   if (match.status === "Live") {
     return (
@@ -125,21 +125,14 @@ function MatchStatusAction({ match, onNavigate }) {
     );
   }
 
-  if (isPredictable) {
-    return (
-      <button
-        onClick={onNavigate}
-        className="rounded-xl bg-indigo-600 hover:bg-indigo-500 px-4 py-2.5 text-xs font-bold text-white transition-colors shadow-[0_4px_16px_rgba(99,102,241,0.25)] whitespace-nowrap"
-      >
-        View & Predict
-      </button>
-    );
-  }
-
+  /* "Not Started" — always show the button so users can view & predict */
   return (
-    <span className="text-[10px] font-bold uppercase tracking-widest text-sky-400">
-      Upcoming
-    </span>
+    <button
+      onClick={onNavigate}
+      className="rounded-xl bg-indigo-600 hover:bg-indigo-500 px-4 py-2.5 text-xs font-bold text-white transition-colors shadow-[0_4px_16px_rgba(99,102,241,0.25)] whitespace-nowrap"
+    >
+      {isPredictable ? "View & Predict" : "View Match"}
+    </button>
   );
 }
 
