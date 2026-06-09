@@ -5,7 +5,7 @@
 
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, Suspense } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { fetchLeaderboard } from "@/lib/api";
 import { ChevronLeft, ChevronRight, Trophy, Zap } from "lucide-react";
@@ -41,7 +41,7 @@ function PointsBadge({ points }) {
   );
 }
 
-export default function LeaderboardPage() {
+function LeaderboardContent() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const [leaderboard, setLeaderboard] = useState([]);
@@ -303,5 +303,23 @@ export default function LeaderboardPage() {
         </>
       )}
     </div>
+  );
+}
+
+/* Wrap in Suspense so useSearchParams() doesn't break static prerendering */
+export default function LeaderboardPage() {
+  return (
+    <Suspense
+      fallback={
+        <div className="min-h-[calc(100vh-180px)] flex items-center justify-center">
+          <div className="flex flex-col items-center gap-4 text-gray-400">
+            <div className="h-10 w-10 rounded-full border-2 border-white/20 border-t-white/80 animate-spin" />
+            <span className="text-sm tracking-wide">Loading leaderboard…</span>
+          </div>
+        </div>
+      }
+    >
+      <LeaderboardContent />
+    </Suspense>
   );
 }
