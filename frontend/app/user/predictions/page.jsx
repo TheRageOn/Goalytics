@@ -5,9 +5,11 @@
 
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, useMemo } from "react";
 import { useRouter } from "next/navigation";
 import { getUserPredictions, getToken } from "@/lib/api";
+
+const PAGE_SIZE = 10;
 
 /* Render flag image or emoji placeholder */
 function renderFlag(flag) {
@@ -62,11 +64,67 @@ function StatusBadge({ status }) {
   );
 }
 
+function PaginationBar({ page, totalPages, total, onPrev, onNext, onPage }) {
+  const pages = Array.from({ length: totalPages }, (_, i) => i + 1)
+    .filter((n) => n === 1 || n === totalPages || Math.abs(n - page) <= 1)
+    .reduce((acc, n, idx, arr) => {
+      if (idx > 0 && n - arr[idx - 1] > 1) acc.push("…");
+      acc.push(n);
+      return acc;
+    }, []);
+
+  return (
+    <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 pt-2">
+      <span className="text-xs text-gray-600 tabular-nums">
+        Page {page} of {totalPages} · {total} predictions
+      </span>
+      <div className="flex items-center gap-2">
+        <button
+          disabled={page === 1}
+          onClick={onPrev}
+          className="rounded-xl border border-white/8 bg-white/3 hover:bg-white/8 px-4 py-2 text-xs font-semibold text-gray-400 disabled:opacity-30 disabled:cursor-not-allowed transition-colors"
+        >
+          ← Prev
+        </button>
+        <div className="flex items-center gap-1">
+          {pages.map((n, i) =>
+            n === "…" ? (
+              <span key={`d${i}`} className="px-1 text-xs text-gray-600">
+                …
+              </span>
+            ) : (
+              <button
+                key={n}
+                onClick={() => onPage(n)}
+                className={`h-8 w-8 text-xs font-bold rounded-lg transition-colors ${
+                  page === n
+                    ? "bg-indigo-600 text-white"
+                    : "border border-white/8 bg-white/3 hover:bg-white/8 text-gray-500"
+                }`}
+              >
+                {n}
+              </button>
+            ),
+          )}
+        </div>
+        <button
+          disabled={page === totalPages}
+          onClick={onNext}
+          className="rounded-xl border border-white/8 bg-white/3 hover:bg-white/8 px-4 py-2 text-xs font-semibold text-gray-400 disabled:opacity-30 disabled:cursor-not-allowed transition-colors"
+        >
+          Next →
+        </button>
+      </div>
+    </div>
+  );
+}
+
 export default function PredictionsPage() {
   const router = useRouter();
   const [predictions, setPredictions] = useState([]);
   const [loading, setLoading] = useState(true);
   const [message, setMessage] = useState("");
+  const [page, setPage] = useState(1);
 
   useEffect(() => {
     (async () => {
@@ -87,6 +145,45 @@ export default function PredictionsPage() {
     })();
   }, [router]);
 
+  // Always call hooks before any conditional returns
+  const validPredictions = useMemo(
+    () => predictions.filter((p) => p.match !== null && p.match !== undefined),
+    [predictions]
+  );
+  
+  // Sort predictions: Live first, then Not Started, then Finished (most recent first)
+  const sortedPredictions = useMemo(() => {
+    return [...validPredictions].sort((a, b) => {
+      const statusOrder = { Live: 0, "Not Started": 1, Finished: 2 };
+      const aOrder = statusOrder[a.match.status] ?? 3;
+      const bOrder = statusOrder[b.match.status] ?? 3;
+      
+      if (aOrder !== bOrder) return aOrder - bOrder;
+      
+      // Within same status, sort by match date (upcoming first for active, recent first for finished)
+      const aDate = new Date(a.match.matchDate);
+      const bDate = new Date(b.match.matchDate);
+      return a.match.status === "Finished" ? bDate - aDate : aDate - bDate;
+    });
+  }, [validPredictions]);
+
+  const totalPages = Math.max(1, Math.ceil(sortedPredictions.length / PAGE_SIZE));
+  
+  const currentPredictions = useMemo(() => {
+    const start = (page - 1) * PAGE_SIZE;
+    return sortedPredictions.slice(start, start + PAGE_SIZE);
+  }, [sortedPredictions, page]);
+
+  const finished = useMemo(
+    () => validPredictions.filter((p) => p.match.status === "Finished"),
+    [validPredictions]
+  );
+  
+  const totalPoints = useMemo(
+    () => finished.reduce((sum, p) => sum + (p.pointsAwarded || 0), 0),
+    [finished]
+  );
+
   if (loading) {
     return (
       <div className="min-h-[calc(100vh-80px)] flex items-center justify-center text-white">
@@ -97,13 +194,6 @@ export default function PredictionsPage() {
       </div>
     );
   }
-
-  const validPredictions = predictions.filter((p) => p.match !== null && p.match !== undefined);
-  const finished = validPredictions.filter((p) => p.match.status === "Finished");
-  const totalPoints = finished.reduce(
-    (sum, p) => sum + (p.pointsAwarded || 0),
-    0,
-  );
 
   return (
     <div className="space-y-6 sm:space-y-8">
@@ -184,7 +274,7 @@ export default function PredictionsPage() {
 
           {/* Predictions list */}
           <div className="space-y-3 sm:space-y-4">
-            {validPredictions.map((pred) => {
+            {currentPredictions.map((pred) => {
               const match = pred.match;
               const matchDate = new Date(match.matchDate);
               const used = pred.predictionCount || 1;
@@ -318,14 +408,14 @@ export default function PredictionsPage() {
                     </div>
 
                     {/* Action button */}
-                    <div className="px-4 sm:px-5 py-4 flex items-center justify-center w-full md:w-20">
+                    <div className="px-4 sm:px-5 py-4 flex items-center justify-center w-full md:w-24">
                       {match.status === "Finished" ? null : match.status ===
                           "Not Started" && remaining > 0 ? (
                         <button
                           onClick={() =>
                             router.push(`/user/matches/${match._id}`)
                           }
-                          className="rounded-xl bg-indigo-600 hover:bg-indigo-500 px-4 sm:px-6 py-2 sm:py-2.5 text-[11px] sm:text-xs font-bold tracking-wide transition-colors whitespace-nowrap"
+                          className="rounded-xl bg-indigo-600 hover:bg-indigo-500 px-4 sm:px-5 py-2 sm:py-2.5 text-[11px] sm:text-xs font-bold tracking-wide transition-colors whitespace-nowrap"
                         >
                           Update
                         </button>
@@ -334,7 +424,7 @@ export default function PredictionsPage() {
                           onClick={() =>
                             router.push(`/user/matches/${match._id}`)
                           }
-                          className="rounded-xl border border-white/8 bg-white/3 hover:bg-white/8 px-4 sm:px-6 py-2 sm:py-2.5 text-[11px] sm:text-xs font-medium text-gray-400 transition-colors whitespace-nowrap"
+                          className="rounded-xl border border-white/8 bg-white/3 hover:bg-white/8 px-4 sm:px-5 py-2 sm:py-2.5 text-[11px] sm:text-xs font-medium text-gray-400 transition-colors whitespace-nowrap"
                         >
                           View
                         </button>
@@ -345,6 +435,18 @@ export default function PredictionsPage() {
               );
             })}
           </div>
+
+          {/* Pagination */}
+          {totalPages > 1 && (
+            <PaginationBar
+              page={page}
+              totalPages={totalPages}
+              total={sortedPredictions.length}
+              onPrev={() => setPage((p) => Math.max(1, p - 1))}
+              onNext={() => setPage((p) => Math.min(totalPages, p + 1))}
+              onPage={(n) => setPage(n)}
+            />
+          )}
         </>
       )}
     </div>

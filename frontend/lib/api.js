@@ -572,3 +572,42 @@ export async function updateWithdrawalStatus(withdrawalId) {
   }
   return data;
 }
+
+/**
+ * Get user dashboard statistics (requires authentication)
+ * @returns {Promise<Object>} Dashboard stats with points, predictions, leaderboard, etc.
+ */
+export async function getUserDashboardStats() {
+  const token = getToken();
+  if (!token) throw new Error("Not authenticated");
+
+  const response = await fetch(`${API_BASE_URL}/stats/user/dashboard`, {
+    headers: { Authorization: `Bearer ${token}` },
+  });
+
+  const data = await response.json();
+  if (!response.ok) {
+    throw new Error(data.message || "Failed to fetch dashboard stats");
+  }
+  return data;
+}
+
+/**
+ * Get admin dashboard statistics (admin only)
+ * @returns {Promise<Object>} Admin dashboard stats with users, matches, predictions, etc.
+ */
+export async function getAdminDashboardStats() {
+  const token = getToken();
+  if (!token) throw new Error("Not authenticated");
+
+  const response = await fetch(`${API_BASE_URL}/stats/admin/dashboard`, {
+    headers: { Authorization: `Bearer ${token}` },
+  });
+
+  const data = await response.json();
+  if (!response.ok) {
+    throw new Error(data.message || "Failed to fetch admin dashboard stats");
+  }
+  return data;
+}
+

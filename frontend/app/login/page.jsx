@@ -70,6 +70,17 @@ export default function Login() {
           z-index: 0;
           opacity: 0.25;
         }
+        
+        /* Override browser autofill styles to maintain dark theme */
+        input:-webkit-autofill,
+        input:-webkit-autofill:hover,
+        input:-webkit-autofill:focus,
+        input:-webkit-autofill:active {
+          -webkit-background-clip: text;
+          -webkit-text-fill-color: #ffffff;
+          transition: background-color 5000s ease-in-out 0s;
+          box-shadow: inset 0 0 20px 20px rgba(255, 255, 255, 0.04);
+        }
       `}</style>
 
       {/* Ambient background glows */}

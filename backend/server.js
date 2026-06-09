@@ -26,6 +26,7 @@ app.use("/api/auth", require("./routes/authRoutes"));
 app.use("/api/matches", require("./routes/matchRoutes"));
 app.use("/api/predictions", require("./routes/predictionRoutes"));
 app.use("/api/withdrawals", require("./routes/withdrawRoutes"));
+app.use("/api/stats", require("./routes/statsRoutes"));
 
 const PORT = process.env.PORT || 5000;
 
