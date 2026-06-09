@@ -724,25 +724,25 @@ export default function AdminUsers() {
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/92 backdrop-blur-sm px-4">
           <div className="w-full max-w-lg rounded-2xl border border-white/8 bg-[#0b0f1e] shadow-[0_24px_80px_rgba(0,0,0,0.7)] overflow-hidden flex flex-col max-h-[92vh]">
             {/* Modal header */}
-            <div className="flex items-center justify-between px-6 py-5 border-b border-white/6 flex-shrink-0">
+            <div className="flex items-center justify-between px-4 sm:px-6 py-4 sm:py-5 border-b border-white/6 flex-shrink-0">
               <div>
-                <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-gray-500 mb-0.5">
+                <p className="text-[9px] sm:text-[10px] font-bold uppercase tracking-[0.2em] text-gray-500 mb-0.5">
                   {isEditing ? "Editing User" : "New User"}
                 </p>
-                <h3 className="text-base font-bold text-white">
+                <h3 className="text-sm sm:text-base font-bold text-white">
                   {isEditing ? "Update User Details" : "Create a New User"}
                 </h3>
               </div>
               <button
                 onClick={closeModal}
-                className="h-8 w-8 rounded-lg bg-white/5 hover:bg-white/10 border border-white/6 flex items-center justify-center text-gray-400 hover:text-white transition-colors text-xl leading-none"
+                className="h-7 w-7 sm:h-8 sm:w-8 rounded-lg bg-white/5 hover:bg-white/10 border border-white/6 flex items-center justify-center text-gray-400 hover:text-white transition-colors text-lg sm:text-xl leading-none flex-shrink-0"
               >
                 ×
               </button>
             </div>
 
             {/* Scrollable form body */}
-            <div className="overflow-y-auto flex-1 px-6 py-6 space-y-6">
+            <div className="overflow-y-auto flex-1 px-4 sm:px-6 py-5 sm:py-6 space-y-5 sm:space-y-6">
               {/* API-level error inside modal so backdrop stays dark */}
               {modalError && (
                 <div className="flex items-start gap-3 rounded-xl border border-red-500/20 bg-red-500/6 px-4 py-3.5">

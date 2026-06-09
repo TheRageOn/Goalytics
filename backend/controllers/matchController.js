@@ -5,7 +5,6 @@
  */
 
 const matchService = require("../services/matchService");
-const protect = require("../middleware/authMiddleware");
 
 /* Admin: Create a new match with validation of required fields and scores */
 exports.createMatch = async (req, res) => {

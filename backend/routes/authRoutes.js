@@ -1,19 +1,30 @@
 /*
  * Authentication Routes
  * Public endpoints for user registration and login.
+ * Rate limited to prevent brute-force attacks.
  */
 
 const express = require("express");
 const router = express.Router();
+const rateLimit = require("express-rate-limit");
 
 const { register, login, changePassword } = require("../controllers/authController");
 const authMiddleware = require("../middleware/authMiddleware");
 
+/* Rate limiter: max 10 attempts per 15 minutes per IP */
+const authLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  max: 10,
+  message: { message: "Too many attempts. Please try again after 15 minutes." },
+  standardHeaders: true,
+  legacyHeaders: false,
+});
+
 /* POST - Register a new user */
-router.post("/register", register);
+router.post("/register", authLimiter, register);
 
 /* POST - Login existing user or admin */
-router.post("/login", login);
+router.post("/login", authLimiter, login);
 
 /* POST - Change user password (requires authentication) */
 router.post("/change-password", authMiddleware, changePassword);

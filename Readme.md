@@ -1,312 +1,188 @@
-# ⚽ Football Prediction App
+# ⚽ Goalytics — FIFA World Cup 2026 Prediction Platform
 
-A full-stack football prediction platform where users can predict football match results, earn points based on prediction accuracy, and compete on a global leaderboard.
-
-The application fetches football competitions and match data automatically from a football API and calculates user scores after matches are completed.
+A full-stack football prediction platform where users predict match scores, earn points, and compete on a global leaderboard. Built for FIFA World Cup 2026 (USA · Canada · Mexico).
 
 ---
 
 ## 🚀 Features
 
-### 👤 User Features
+### 👤 User
+- Register / login with JWT authentication
+- Browse all 104 WC 2026 fixtures by stage or group
+- Submit score predictions before kick-off (up to 3 attempts per match)
+- View personal prediction history and points earned
+- Compete on the global leaderboard
+- Withdraw earned points via Esewa
 
-- User registration and authentication
-- Secure login system
-- View available football competitions
-- Browse upcoming football matches
-- Predict match results before kickoff
-- Two prediction modes:
-  - **Match Result Prediction (W1/X/W2)**
-    - Correct prediction: +2 points
-
-  - **Exact Score Prediction**
-    - Correct score: +10 points
-
-- View personal prediction history
-- View earned points
-- Compete on leaderboard
+### 🛠️ Admin
+- Create, edit, and delete matches
+- Update live scores and match status
+- Points auto-evaluated when a match is set to **Finished**
+- Manage users and process withdrawal requests
 
 ---
 
-## ⚽ Prediction System
+## 🎯 Scoring System
 
-Users can predict matches before they start.
+| Prediction | Points |
+|---|---|
+| Correct outcome (win/draw/loss) | **+2** |
+| Exact scoreline | **+10** |
 
-### Prediction Types
-
-### 1. Match Result Prediction
-
-Users choose:
-
-- W1 → Home team wins
-- X → Draw
-- W2 → Away team wins
-
-Points:
-
-```
-Correct Result = +2 Points
-Wrong Result = 0 Points
-```
+Each user gets **3 attempts per match** to update their prediction before kick-off.
 
 ---
 
-### 2. Exact Score Prediction
+## 🏗️ Tech Stack
 
-Users enter:
-
-```
-Home Team Score
-Away Team Score
-```
-
-Example:
-
-Prediction:
-
-```
-Argentina 2 - 1 Brazil
-```
-
-If the final result matches:
-
-```
-Correct Score = +10 Points
-```
+| Layer | Technology |
+|---|---|
+| Frontend | Next.js 16, React 19, Tailwind CSS v4, Framer Motion |
+| Backend | Node.js, Express 5 |
+| Database | MongoDB, Mongoose |
+| Auth | JWT, bcryptjs |
+| Payments | Esewa (manual processing) |
 
 ---
 
-## 🔄 Automatic Match System
-
-The application integrates with a football API.
-
-The system automatically:
-
-- Fetches football competitions
-- Fetches tournament fixtures
-- Updates match status
-- Updates live scores
-- Detects completed matches
-- Calculates user points automatically
-
----
-
-## 🏆 Leaderboard System
-
-Users are ranked based on total points.
-
-Example:
-
-| Rank | User   | Points |
-| ---- | ------ | ------ |
-| 1    | User A | 120    |
-| 2    | User B | 110    |
-| 3    | User C | 95     |
-
----
-
-# 🏗️ Tech Stack
-
-## Frontend
-
-- Next.js
-- React
-- Tailwind CSS
-
-## Backend
-
-- Node.js
-- Express.js
-
-## Database
-
-- MongoDB
-- Mongoose
-
-## Authentication
-
-- JWT Authentication
-- Password Hashing
-
-## External Services
-
-- Football API (Match and Competition Data)
-
----
-
-# 📂 Project Structure
+## 📂 Project Structure
 
 ```
-Football-Prediction-App
-
+goalytics/
+├── backend/
+│   ├── config/          # Database connection
+│   ├── controllers/     # Route handlers
+│   ├── middleware/       # Auth & admin guards
+│   ├── model/           # Mongoose schemas
+│   ├── routes/          # Express routers
+│   ├── services/        # Business logic
+│   ├── utils/           # JWT helper
+│   ├── .env.example     # Required environment variables
+│   ├── package.json
+│   └── server.js
 │
-├── frontend
-│   ├── Next.js Application
-│   ├── Components
-│   ├── Pages
-│   └── Services
-│
-├── backend
-│   ├── Express Server
-│   ├── Controllers
-│   ├── Routes
-│   ├── Models
-│   ├── Services
-│   └── Middleware
-│
-└── README.md
+└── frontend/
+    ├── app/             # Next.js App Router pages
+    │   ├── admin/       # Admin dashboard & management
+    │   ├── user/        # User dashboard, matches, predictions
+    │   ├── login/
+    │   └── signup/
+    ├── components/      # Shared NavBar components
+    ├── lib/api.js       # Centralised API client
+    ├── .env.example     # Required environment variables
+    └── package.json
 ```
 
 ---
 
-# 🔌 Main Backend Modules
+## ⚙️ Local Setup
 
-## Authentication
+### 1. Clone the repo
 
-Handles:
-
-- User registration
-- Login
-- JWT verification
-
----
-
-## Competition Module
-
-Handles:
-
-- Fetching competitions
-- Storing tournament data
-
----
-
-## Match Module
-
-Handles:
-
-- Match fixtures
-- Match status
-- Live score updates
-
----
-
-## Prediction Module
-
-Handles:
-
-- Creating predictions
-- Validating predictions
-- Locking predictions before kickoff
-
----
-
-## Scoring Module
-
-Handles:
-
-- Comparing predictions with final results
-- Awarding points
-- Updating leaderboard
-
----
-
-# 🔁 Application Flow
-
-```
-User
- |
- | Login
- ↓
-Next.js Frontend
- |
- ↓
-Express API
- |
- ↓
-MongoDB Database
-
-
-Football API
- |
- ↓
-Express Backend
- |
- ↓
-Match Updates
- |
- ↓
-Prediction Evaluation
- |
- ↓
-Leaderboard Update
-```
-
----
-
-# 🔐 Environment Variables
-
-Backend:
-
-```
-PORT=
-MONGO_URI=
-JWT_SECRET=
-FOOTBALL_API_KEY=
-```
-
-Frontend:
-
-```
-NEXT_PUBLIC_API_URL=
-```
-
----
-
-# ⚙️ Installation
-
-## Clone Repository
-
-```
+```bash
 git clone <repository-url>
+cd goalytics
 ```
 
----
+### 2. Backend
 
-## Backend Setup
-
-```
+```bash
 cd backend
-
 npm install
 
-npm run dev
+# Copy the example env and fill in your values
+cp .env.example .env
+# Edit .env — set MONGO_URI, JWT_SECRET, ADMIN_EMAIL, ADMIN_PASSWORD, CLIENT_URL
+
+npm run dev        # development (nodemon)
+npm start          # production (node)
 ```
 
----
+### 3. Frontend
 
-## Frontend Setup
-
-```
+```bash
 cd frontend
-
 npm install
 
-npm run dev
+# Copy the example env and fill in your values
+cp .env.example .env.local
+# Edit .env.local — set NEXT_PUBLIC_API_URL
+
+npm run dev        # development
+npm run build      # production build
+npm start          # production server
 ```
 
 ---
 
-# 📌 Future Improvements
+## 🔐 Environment Variables
 
-- Live match notifications
-- Friend challenges
-- Private prediction leagues
-- User achievements
-- Prediction streak rewards
-- Mobile application version
+### Backend — `backend/.env`
+
+| Variable | Description |
+|---|---|
+| `PORT` | Server port (default `5000`) |
+| `MONGO_URI` | MongoDB connection string |
+| `JWT_SECRET` | Strong random secret — run `openssl rand -hex 64` |
+| `ADMIN_EMAIL` | Email used to log in as admin |
+| `ADMIN_PASSWORD` | Admin password (strong, unique) |
+| `CLIENT_URL` | Frontend URL for CORS (e.g. `https://yourapp.vercel.app`) |
+
+### Frontend — `frontend/.env.local`
+
+| Variable | Description |
+|---|---|
+| `NEXT_PUBLIC_API_URL` | Backend API base URL (e.g. `https://yourapi.onrender.com/api`) |
+
+> ⚠️ Never commit `.env` or `.env.local`. Both are in `.gitignore`.  
+> Use the provided `.env.example` files as templates.
+
+---
+
+## 🚢 Deployment
+
+### Backend (e.g. Render / Railway)
+1. Connect your GitHub repo
+2. Set build command: `npm install`
+3. Set start command: `npm start`
+4. Add all environment variables from `backend/.env.example`
+
+### Frontend (e.g. Vercel)
+1. Connect your GitHub repo, select the `frontend/` directory as root
+2. Framework: **Next.js** (auto-detected)
+3. Add `NEXT_PUBLIC_API_URL` pointing to your deployed backend
+
+### Admin account
+The admin account is **auto-created** on the first login attempt using the `ADMIN_EMAIL` and `ADMIN_PASSWORD` from your backend env. No seed script needed.
+
+---
+
+## � API Endpoints
+
+| Method | Endpoint | Auth | Description |
+|---|---|---|---|
+| POST | `/api/auth/register` | — | Register user |
+| POST | `/api/auth/login` | — | Login |
+| POST | `/api/auth/change-password` | User | Change password |
+| GET | `/api/matches` | — | All matches |
+| GET | `/api/matches/upcoming` | — | Upcoming matches |
+| GET | `/api/matches/groups` | — | Groups & teams |
+| POST | `/api/matches` | Admin | Create match |
+| PUT | `/api/matches/:id` | Admin | Update match |
+| DELETE | `/api/matches/:id` | Admin | Delete match |
+| POST | `/api/predictions` | User | Create prediction |
+| PUT | `/api/predictions/:id` | User | Update prediction |
+| GET | `/api/predictions/user/me` | User | My predictions |
+| GET | `/api/users/leaderboard` | — | Leaderboard |
+| GET | `/api/stats/user/dashboard` | User | User dashboard stats |
+| GET | `/api/stats/admin/dashboard` | Admin | Admin dashboard stats |
+| POST | `/api/withdrawals` | User | Request withdrawal |
+| GET | `/api/withdrawals/options` | User | Withdrawal options |
+| GET | `/api/withdrawals/admin/pending` | Admin | Pending withdrawals |
+| PUT | `/api/withdrawals/admin/:id/status` | Admin | Complete withdrawal |
 
 ---
 
 ## 👨‍💻 Author
 
-Football Prediction App
+Goalytics — FIFA World Cup 2026 Prediction Platform

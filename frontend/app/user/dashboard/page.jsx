@@ -312,7 +312,7 @@ export default function Dashboard() {
               <LeaderboardCard
                 topUsers={stats.topUsers}
                 userRank={stats.userRank}
-                currentUserId={user.id}
+                currentUserId={stats.currentUser?._id}
               />
             )}
 

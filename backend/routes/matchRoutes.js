@@ -14,9 +14,12 @@ const {
   getGroups,
   getUpcomingMatches,
   createMatch,
+  updateMatch,
+  deleteMatch,
 } = require("../controllers/matchController");
 
 const protect = require("../middleware/authMiddleware");
+const adminOnly = require("../middleware/adminMiddleware");
 
 /* GET - All matches with optional group/status filters (public) */
 router.get("/", getAllMatches);
@@ -34,20 +37,12 @@ router.get("/group/:groupName", getMatchesByGroup);
 router.get("/:id", getMatchById);
 
 /* POST - Create a match (admin only) */
-router.post("/", protect, createMatch);
+router.post("/", protect, adminOnly, createMatch);
 
 /* PUT - Update a match (admin only) */
-router.put(
-  "/:id",
-  protect,
-  require("../controllers/matchController").updateMatch,
-);
+router.put("/:id", protect, adminOnly, updateMatch);
 
 /* DELETE - Delete a match (admin only) */
-router.delete(
-  "/:id",
-  protect,
-  require("../controllers/matchController").deleteMatch,
-);
+router.delete("/:id", protect, adminOnly, deleteMatch);
 
 module.exports = router;

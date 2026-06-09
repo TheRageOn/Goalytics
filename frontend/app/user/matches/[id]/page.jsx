@@ -16,17 +16,17 @@ import {
 } from "@/lib/api";
 
 function renderFlag(flag) {
-  if (!flag) return <span className="text-5xl">🏳️</span>;
+  if (!flag) return <span className="text-2xl sm:text-3xl md:text-4xl lg:text-5xl">🏳️</span>;
   if (flag.startsWith("http") || flag.startsWith("//")) {
     return (
       <img
         src={flag}
         alt="flag"
-        className="w-24 h-16 object-cover rounded-lg shadow-lg"
+        className="w-12 h-9 sm:w-16 sm:h-12 md:w-20 md:h-14 lg:w-24 lg:h-16 object-cover rounded-lg shadow-lg"
       />
     );
   }
-  return <span className="text-5xl">{flag}</span>;
+  return <span className="text-2xl sm:text-3xl md:text-4xl lg:text-5xl">{flag}</span>;
 }
 
 function StatusBadge({ status }) {
@@ -258,15 +258,15 @@ export default function MatchDetailPage() {
       <section className="relative overflow-hidden rounded-3xl border border-white/8 bg-gradient-to-br from-[#111629] via-[#0e1220] to-[#090c18]">
         <div className="pointer-events-none absolute -top-32 left-1/2 -translate-x-1/2 h-64 w-96 rounded-full bg-indigo-600/10 blur-3xl" />
 
-        <div className="relative flex items-center justify-between px-8 pt-7 pb-0">
-          <div className="flex items-center gap-2 text-xs text-gray-400">
+        <div className="relative flex flex-col sm:flex-row sm:items-center sm:justify-between px-4 sm:px-6 md:px-8 pt-5 sm:pt-7 pb-0 gap-2">
+          <div className="flex items-center gap-2 text-[10px] sm:text-xs text-gray-400">
             <span className="font-semibold text-gray-300">
               {match.group || "World Cup 2026"}
             </span>
             {match.venue && (
               <>
                 <span className="text-gray-600">·</span>
-                <span>
+                <span className="truncate">
                   {match.venue}
                   {match.city ? `, ${match.city}` : ""}
                 </span>
@@ -276,30 +276,30 @@ export default function MatchDetailPage() {
           <StatusBadge status={match.status} />
         </div>
 
-        <div className="relative grid grid-cols-[1fr_auto_1fr] items-center gap-4 px-10 py-10">
-          <div className="flex flex-col items-center gap-3 text-center">
-            <div className="flex h-24 w-24 items-center justify-center rounded-2xl bg-white/5 ring-1 ring-white/8 shadow-xl">
+        <div className="relative grid grid-cols-[1fr_auto_1fr] items-center gap-3 sm:gap-4 md:gap-6 px-3 sm:px-6 md:px-10 py-6 sm:py-8 md:py-10">
+          <div className="flex flex-col items-center gap-2 sm:gap-3 text-center">
+            <div className="flex h-14 w-14 sm:h-16 sm:w-16 md:h-20 md:w-20 lg:h-24 lg:w-24 items-center justify-center rounded-xl sm:rounded-2xl bg-white/5 ring-1 ring-white/8 shadow-xl">
               {renderFlag(match.homeTeamFlag)}
             </div>
-            <span className="text-xl font-bold tracking-tight">
+            <span className="text-xs sm:text-sm md:text-lg lg:text-xl font-bold tracking-tight line-clamp-2 px-1">
               {match.homeTeam}
             </span>
-            <span className="text-xs text-gray-500 font-medium">HOME</span>
+            <span className="text-[9px] sm:text-[10px] md:text-xs text-gray-500 font-medium">HOME</span>
           </div>
 
-          <div className="flex flex-col items-center gap-3 min-w-[130px]">
+          <div className="flex flex-col items-center gap-2 sm:gap-3 min-w-[70px] sm:min-w-[90px] md:min-w-[110px] lg:min-w-[130px]">
             {match.status === "Finished" || match.homeScore != null ? (
-              <div className="flex items-center gap-2 text-5xl font-black tabular-nums">
+              <div className="flex items-center gap-1 sm:gap-1.5 md:gap-2 text-2xl sm:text-3xl md:text-4xl lg:text-5xl font-black tabular-nums">
                 <span>{match.homeScore ?? "-"}</span>
-                <span className="text-gray-600 text-3xl">:</span>
+                <span className="text-gray-600 text-xl sm:text-2xl md:text-3xl">:</span>
                 <span>{match.awayScore ?? "-"}</span>
               </div>
             ) : (
               <div className="flex flex-col items-center gap-1">
-                <span className="text-3xl font-bold text-gray-300">VS</span>
+                <span className="text-xl sm:text-2xl md:text-3xl font-bold text-gray-300">VS</span>
               </div>
             )}
-            <div className="text-xs text-gray-400 text-center leading-relaxed">
+            <div className="text-[9px] sm:text-[10px] md:text-xs text-gray-400 text-center leading-relaxed">
               {new Date(match.matchDate).toLocaleDateString(undefined, {
                 weekday: "short",
                 day: "numeric",
@@ -315,22 +315,22 @@ export default function MatchDetailPage() {
             </div>
           </div>
 
-          <div className="flex flex-col items-center gap-3 text-center">
-            <div className="flex h-24 w-24 items-center justify-center rounded-2xl bg-white/5 ring-1 ring-white/8 shadow-xl">
+          <div className="flex flex-col items-center gap-2 sm:gap-3 text-center">
+            <div className="flex h-14 w-14 sm:h-16 sm:w-16 md:h-20 md:w-20 lg:h-24 lg:w-24 items-center justify-center rounded-xl sm:rounded-2xl bg-white/5 ring-1 ring-white/8 shadow-xl">
               {renderFlag(match.awayTeamFlag)}
             </div>
-            <span className="text-xl font-bold tracking-tight">
+            <span className="text-xs sm:text-sm md:text-lg lg:text-xl font-bold tracking-tight line-clamp-2 px-1">
               {match.awayTeam}
             </span>
-            <span className="text-xs text-gray-500 font-medium">AWAY</span>
+            <span className="text-[9px] sm:text-[10px] md:text-xs text-gray-500 font-medium">AWAY</span>
           </div>
         </div>
       </section>
 
-      <section className="grid grid-cols-1 lg:grid-cols-[1fr_340px] gap-6">
-        <div className="rounded-2xl border border-white/8 bg-[#111629] p-6 space-y-5">
-          <div className="flex items-center justify-between">
-            <h2 className="text-base font-bold tracking-wide text-white">
+      <section className="grid grid-cols-1 lg:grid-cols-[1fr_340px] gap-4 sm:gap-6">
+        <div className="rounded-2xl border border-white/8 bg-[#111629] p-4 sm:p-6 space-y-4 sm:space-y-5">
+          <div className="flex items-center justify-between flex-wrap gap-2">
+            <h2 className="text-sm sm:text-base font-bold tracking-wide text-white">
               {existingPrediction && !editing
                 ? "Your Prediction"
                 : "Make Your Prediction"}
@@ -393,7 +393,7 @@ export default function MatchDetailPage() {
                 <div className="text-xs text-gray-500 uppercase tracking-widest mb-3">
                   Match Outcome
                 </div>
-                <div className="grid grid-cols-3 gap-3">
+                <div className="grid grid-cols-3 gap-2 sm:gap-3">
                   {OUTCOME_OPTIONS.map(({ key, label, sublabel }) => {
                     const active = selectedOutcome === key;
                     return (
@@ -402,7 +402,7 @@ export default function MatchDetailPage() {
                         onClick={() => handleOutcomeSelect(key)}
                         disabled={isLocked || submitting}
                         className={`
-                          group relative flex flex-col items-center gap-1.5 rounded-xl border px-3 py-4
+                          group relative flex flex-col items-center gap-1 sm:gap-1.5 rounded-xl border px-2 sm:px-3 py-3 sm:py-4
                           transition-all duration-150 select-none
                           ${
                             active
@@ -413,17 +413,17 @@ export default function MatchDetailPage() {
                         `}
                       >
                         <span
-                          className={`text-2xl font-black tabular-nums transition-colors ${active ? "text-indigo-300" : "text-gray-300"}`}
+                          className={`text-xl sm:text-2xl font-black tabular-nums transition-colors ${active ? "text-indigo-300" : "text-gray-300"}`}
                         >
                           {label}
                         </span>
                         <span
-                          className={`text-[11px] font-medium transition-colors ${active ? "text-indigo-400" : "text-gray-500"}`}
+                          className={`text-[10px] sm:text-[11px] font-medium transition-colors text-center ${active ? "text-indigo-400" : "text-gray-500"}`}
                         >
                           {sublabel}
                         </span>
                         {active && (
-                          <span className="absolute top-2 right-2 h-2 w-2 rounded-full bg-indigo-400 shadow-[0_0_6px_rgba(99,102,241,0.8)]" />
+                          <span className="absolute top-1.5 sm:top-2 right-1.5 sm:right-2 h-1.5 w-1.5 sm:h-2 sm:w-2 rounded-full bg-indigo-400 shadow-[0_0_6px_rgba(99,102,241,0.8)]" />
                         )}
                       </button>
                     );
@@ -435,53 +435,53 @@ export default function MatchDetailPage() {
                 <div className="text-xs text-gray-500 uppercase tracking-widest mb-3">
                   Exact Score Prediction
                 </div>
-                <div className="flex items-center gap-4 rounded-xl bg-white/3 border border-white/8 p-5">
+                <div className="flex items-center gap-3 sm:gap-4 rounded-xl bg-white/3 border border-white/8 p-4 sm:p-5">
                   <div className="flex-1 flex flex-col items-center gap-2">
-                    <span className="text-xs text-gray-400 font-medium">
+                    <span className="text-[10px] sm:text-xs text-gray-400 font-medium truncate max-w-full text-center">
                       {match.homeTeam}
                     </span>
-                    <div className="flex items-center gap-2">
+                    <div className="flex items-center gap-1.5 sm:gap-2">
                       <button
                         onClick={() => handleScoreChange("home", homeScore - 1)}
                         disabled={homeScore <= 0 || isLocked || submitting}
-                        className="h-8 w-8 rounded-lg bg-white/5 border border-white/10 text-gray-300 hover:bg-white/10 disabled:opacity-30 font-bold text-lg leading-none transition-colors"
+                        className="h-7 w-7 sm:h-8 sm:w-8 rounded-lg bg-white/5 border border-white/10 text-gray-300 hover:bg-white/10 disabled:opacity-30 font-bold text-base sm:text-lg leading-none transition-colors"
                       >
                         −
                       </button>
-                      <span className="w-10 text-center text-3xl font-black tabular-nums">
+                      <span className="w-8 sm:w-10 text-center text-2xl sm:text-3xl font-black tabular-nums">
                         {homeScore}
                       </span>
                       <button
                         onClick={() => handleScoreChange("home", homeScore + 1)}
                         disabled={isLocked || submitting}
-                        className="h-8 w-8 rounded-lg bg-white/5 border border-white/10 text-gray-300 hover:bg-white/10 disabled:opacity-30 font-bold text-lg leading-none transition-colors"
+                        className="h-7 w-7 sm:h-8 sm:w-8 rounded-lg bg-white/5 border border-white/10 text-gray-300 hover:bg-white/10 disabled:opacity-30 font-bold text-base sm:text-lg leading-none transition-colors"
                       >
                         +
                       </button>
                     </div>
                   </div>
 
-                  <div className="text-2xl font-black text-gray-600">–</div>
+                  <div className="text-xl sm:text-2xl font-black text-gray-600">–</div>
 
                   <div className="flex-1 flex flex-col items-center gap-2">
-                    <span className="text-xs text-gray-400 font-medium">
+                    <span className="text-[10px] sm:text-xs text-gray-400 font-medium truncate max-w-full text-center">
                       {match.awayTeam}
                     </span>
-                    <div className="flex items-center gap-2">
+                    <div className="flex items-center gap-1.5 sm:gap-2">
                       <button
                         onClick={() => handleScoreChange("away", awayScore - 1)}
                         disabled={awayScore <= 0 || isLocked || submitting}
-                        className="h-8 w-8 rounded-lg bg-white/5 border border-white/10 text-gray-300 hover:bg-white/10 disabled:opacity-30 font-bold text-lg leading-none transition-colors"
+                        className="h-7 w-7 sm:h-8 sm:w-8 rounded-lg bg-white/5 border border-white/10 text-gray-300 hover:bg-white/10 disabled:opacity-30 font-bold text-base sm:text-lg leading-none transition-colors"
                       >
                         −
                       </button>
-                      <span className="w-10 text-center text-3xl font-black tabular-nums">
+                      <span className="w-8 sm:w-10 text-center text-2xl sm:text-3xl font-black tabular-nums">
                         {awayScore}
                       </span>
                       <button
                         onClick={() => handleScoreChange("away", awayScore + 1)}
                         disabled={isLocked || submitting}
-                        className="h-8 w-8 rounded-lg bg-white/5 border border-white/10 text-gray-300 hover:bg-white/10 disabled:opacity-30 font-bold text-lg leading-none transition-colors"
+                        className="h-7 w-7 sm:h-8 sm:w-8 rounded-lg bg-white/5 border border-white/10 text-gray-300 hover:bg-white/10 disabled:opacity-30 font-bold text-base sm:text-lg leading-none transition-colors"
                       >
                         +
                       </button>
@@ -541,33 +541,33 @@ export default function MatchDetailPage() {
           )}
         </div>
 
-        <div className="space-y-4">
-          <div className="rounded-2xl border border-white/8 bg-[#111629] p-5 space-y-4">
+        <div className="space-y-3 sm:space-y-4">
+          <div className="rounded-2xl border border-white/8 bg-[#111629] p-4 sm:p-5 space-y-3 sm:space-y-4">
             <h3 className="text-xs font-bold uppercase tracking-widest text-gray-400">
               Scoring Rules
             </h3>
-            <div className="space-y-3">
-              <div className="flex items-center justify-between">
-                <span className="text-sm text-gray-300">Correct Outcome</span>
-                <span className="text-sm font-bold text-white bg-white/8 rounded-lg px-3 py-1">
+            <div className="space-y-2 sm:space-y-3">
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-xs sm:text-sm text-gray-300">Correct Outcome</span>
+                <span className="text-xs sm:text-sm font-bold text-white bg-white/8 rounded-lg px-2.5 sm:px-3 py-1">
                   2 pts
                 </span>
               </div>
               <div className="h-px bg-white/5" />
-              <div className="flex items-center justify-between">
-                <span className="text-sm text-gray-300">Exact Score</span>
-                <span className="text-sm font-bold text-amber-300 bg-amber-500/10 rounded-lg px-3 py-1">
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-xs sm:text-sm text-gray-300">Exact Score</span>
+                <span className="text-xs sm:text-sm font-bold text-amber-300 bg-amber-500/10 rounded-lg px-2.5 sm:px-3 py-1">
                   10 pts
                 </span>
               </div>
             </div>
           </div>
 
-          <div className="rounded-2xl border border-white/8 bg-[#111629] p-5 space-y-4">
+          <div className="rounded-2xl border border-white/8 bg-[#111629] p-4 sm:p-5 space-y-3 sm:space-y-4">
             <h3 className="text-xs font-bold uppercase tracking-widest text-gray-400">
               Prediction Attempts
             </h3>
-            <div className="space-y-2.5">
+            <div className="space-y-2 sm:space-y-2.5">
               {[0, 1, 2].map((i) => {
                 const used = 3 - remainingUpdates;
                 const isUsed = i < used;
@@ -576,7 +576,7 @@ export default function MatchDetailPage() {
                 return (
                   <div
                     key={i}
-                    className={`flex items-center gap-3 rounded-xl border px-4 py-3 transition-colors ${
+                    className={`flex items-center gap-2 sm:gap-3 rounded-xl border px-3 sm:px-4 py-2.5 sm:py-3 transition-colors ${
                       isCurrent
                         ? "border-indigo-500/40 bg-indigo-600/10"
                         : isUsed
@@ -585,7 +585,7 @@ export default function MatchDetailPage() {
                     }`}
                   >
                     <div
-                      className={`h-6 w-6 rounded-full flex items-center justify-center text-xs font-bold flex-shrink-0 ${
+                      className={`h-5 w-5 sm:h-6 sm:w-6 rounded-full flex items-center justify-center text-[10px] sm:text-xs font-bold flex-shrink-0 ${
                         isCurrent
                           ? "bg-indigo-500 text-white"
                           : isUsed
@@ -596,12 +596,12 @@ export default function MatchDetailPage() {
                       {isUsed ? "✓" : i + 1}
                     </div>
                     <span
-                      className={`text-sm ${isCurrent ? "text-indigo-300 font-semibold" : isUsed ? "text-gray-400" : "text-gray-600"}`}
+                      className={`text-xs sm:text-sm ${isCurrent ? "text-indigo-300 font-semibold" : isUsed ? "text-gray-400" : "text-gray-600"}`}
                     >
                       {i === 0 ? "Initial prediction" : `Update ${i}`}
                     </span>
                     {isCurrent && (
-                      <span className="ml-auto text-[10px] text-indigo-400 font-bold tracking-wide">
+                      <span className="ml-auto text-[9px] sm:text-[10px] text-indigo-400 font-bold tracking-wide">
                         ACTIVE
                       </span>
                     )}
@@ -614,7 +614,7 @@ export default function MatchDetailPage() {
               <button
                 disabled={!canUpdate}
                 onClick={() => setEditing(true)}
-                className={`w-full rounded-xl px-4 py-3 text-sm font-bold tracking-wide transition-all duration-150 ${
+                className={`w-full rounded-xl px-3 sm:px-4 py-2.5 sm:py-3 text-xs sm:text-sm font-bold tracking-wide transition-all duration-150 ${
                   canUpdate
                     ? "bg-white/8 border border-white/15 text-white hover:bg-white/12"
                     : "bg-white/3 border border-white/5 text-gray-600 cursor-not-allowed"
@@ -629,10 +629,10 @@ export default function MatchDetailPage() {
 
           <button
             onClick={() => router.push("/user/matches")}
-            className="w-full rounded-xl border border-white/8 bg-white/3 px-4 py-3 text-sm font-medium text-gray-400 hover:text-white hover:bg-white/6 transition-colors flex items-center justify-center gap-2"
+            className="w-full rounded-xl border border-white/8 bg-white/3 px-3 sm:px-4 py-2.5 sm:py-3 text-xs sm:text-sm font-medium text-gray-400 hover:text-white hover:bg-white/6 transition-colors flex items-center justify-center gap-2"
           >
             <svg
-              className="h-4 w-4"
+              className="h-3.5 w-3.5 sm:h-4 sm:w-4"
               fill="none"
               viewBox="0 0 24 24"
               stroke="currentColor"
@@ -651,19 +651,19 @@ export default function MatchDetailPage() {
 
       {showConfirm && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 backdrop-blur-sm px-4">
-          <div className="relative w-full max-w-sm rounded-2xl border border-white/10 bg-[#111629] p-7 shadow-2xl">
-            <div className="mb-6">
-              <div className="text-xs text-gray-500 uppercase tracking-widest mb-1">
+          <div className="relative w-full max-w-sm rounded-2xl border border-white/10 bg-[#111629] p-5 sm:p-7 shadow-2xl">
+            <div className="mb-5 sm:mb-6">
+              <div className="text-[10px] sm:text-xs text-gray-500 uppercase tracking-widest mb-1">
                 {confirmAction === "create"
                   ? "Submit Prediction"
                   : "Update Prediction"}
               </div>
-              <h2 className="text-xl font-bold">Confirm your pick</h2>
+              <h2 className="text-lg sm:text-xl font-bold">Confirm your pick</h2>
             </div>
 
-            <div className="space-y-3 mb-6">
-              <div className="rounded-xl bg-white/4 border border-white/6 p-4 flex items-center justify-between">
-                <span className="text-xs text-gray-500 uppercase tracking-wider">
+            <div className="space-y-2.5 sm:space-y-3 mb-5 sm:mb-6">
+              <div className="rounded-xl bg-white/4 border border-white/6 p-3 sm:p-4 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2 sm:gap-0">
+                <span className="text-[10px] sm:text-xs text-gray-500 uppercase tracking-wider">
                   Outcome
                 </span>
                 <span className="text-sm font-bold text-white">
@@ -673,18 +673,18 @@ export default function MatchDetailPage() {
                 </span>
               </div>
 
-              <div className="rounded-xl bg-white/4 border border-white/6 p-4 flex items-center justify-between">
-                <span className="text-xs text-gray-500 uppercase tracking-wider">
+              <div className="rounded-xl bg-white/4 border border-white/6 p-3 sm:p-4 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2 sm:gap-0">
+                <span className="text-[10px] sm:text-xs text-gray-500 uppercase tracking-wider">
                   Score
                 </span>
-                <span className="text-xl font-black tabular-nums">
+                <span className="text-lg sm:text-xl font-black tabular-nums">
                   {homeScore} – {awayScore}
                 </span>
               </div>
 
               {confirmAction === "update" && (
-                <div className="rounded-xl bg-amber-500/8 border border-amber-500/20 p-4 flex items-center justify-between">
-                  <span className="text-xs text-gray-400 uppercase tracking-wider">
+                <div className="rounded-xl bg-amber-500/8 border border-amber-500/20 p-3 sm:p-4 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2 sm:gap-0">
+                  <span className="text-[10px] sm:text-xs text-gray-400 uppercase tracking-wider">
                     Updates after this
                   </span>
                   <span className="text-sm font-bold text-amber-300">
@@ -694,17 +694,17 @@ export default function MatchDetailPage() {
               )}
             </div>
 
-            <div className="flex gap-3">
+            <div className="flex gap-2.5 sm:gap-3">
               <button
                 onClick={() => setShowConfirm(false)}
-                className="flex-1 rounded-xl border border-white/10 bg-white/3 px-4 py-3 text-sm font-semibold text-gray-300 hover:bg-white/8 transition-colors"
+                className="flex-1 rounded-xl border border-white/10 bg-white/3 px-3 sm:px-4 py-2.5 sm:py-3 text-xs sm:text-sm font-semibold text-gray-300 hover:bg-white/8 transition-colors"
               >
                 Cancel
               </button>
               <button
                 onClick={() => submitPrediction(confirmAction)}
                 disabled={submitting}
-                className={`flex-1 rounded-xl px-4 py-3 text-sm font-bold transition-all disabled:opacity-40 ${
+                className={`flex-1 rounded-xl px-3 sm:px-4 py-2.5 sm:py-3 text-xs sm:text-sm font-bold transition-all disabled:opacity-40 ${
                   confirmAction === "update"
                     ? "bg-amber-500 hover:bg-amber-400 text-black"
                     : "bg-indigo-600 hover:bg-indigo-500 text-white"

@@ -17,7 +17,7 @@ exports.getUserDashboardStats = async (req, res) => {
     const userId = req.user._id;
 
     // Get fresh user data from database for real-time points
-    const currentUser = await User.findById(userId).select("points");
+    const currentUser = await User.findById(userId).select("fullName totalPoints");
 
     // Get user predictions
     const predictions = await Prediction.find({ user: userId }).populate(
@@ -34,7 +34,7 @@ exports.getUserDashboardStats = async (req, res) => {
 
     // Get next upcoming match (earliest date, not started, future date)
     const upcomingMatch = await Match.findOne({
-      status: "NS",
+      status: "Not Started",
       matchDate: { $gt: new Date() },
     })
       .sort({ matchDate: 1 })
@@ -42,26 +42,35 @@ exports.getUserDashboardStats = async (req, res) => {
 
     // Get top 5 leaderboard
     const topUsers = await User.find({ role: { $ne: "Admin" } })
-      .sort({ points: -1 })
+      .sort({ totalPoints: -1 })
       .limit(5)
-      .select("name points");
+      .select("fullName totalPoints");
 
     // Get user's rank
     const usersAbove = await User.countDocuments({
       role: { $ne: "Admin" },
-      points: { $gt: currentUser.points },
+      totalPoints: { $gt: currentUser.totalPoints },
     });
     const userRank = usersAbove + 1;
 
     return res.status(200).json({
       success: true,
       data: {
-        totalPoints: currentUser.points || 0,
+        totalPoints: currentUser.totalPoints || 0,
         predictionsMade: uniqueMatches,
         finishedPredictions: finishedPredictions.length,
         upcomingMatch,
-        topUsers,
+        topUsers: topUsers.map(u => ({
+          _id: u._id,
+          name: u.fullName,
+          points: u.totalPoints,
+        })),
         userRank,
+        currentUser: {
+          _id: currentUser._id.toString(),
+          name: currentUser.fullName,
+          points: currentUser.totalPoints,
+        },
       },
     });
   } catch (error) {
