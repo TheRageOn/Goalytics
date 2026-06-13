@@ -1,25 +1,22 @@
 /*
- * Leaderboard Page
- * Displays paginated rankings of top users by total points with medal icons.
- * Uses router.query via window.location instead of useSearchParams to avoid
- * the Next.js static prerender bailout.
+ * Leaderboard Page — Goalytics Enhanced
+ * Tactical dark aesthetic: warm blacks, gold accents, data-first layout
  */
 
 "use client";
 
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import { fetchLeaderboard } from "@/lib/api";
-import { ChevronLeft, ChevronRight, Trophy, Zap } from "lucide-react";
+import { motion } from "framer-motion";
+import { Crown, Zap, ChevronLeft, ChevronRight } from "lucide-react";
+import { fetchLeaderboard, getUser } from "@/lib/api";
 
-/* Read ?page= from URL without useSearchParams */
 function getPageFromUrl() {
   if (typeof window === "undefined") return 1;
   const p = new URLSearchParams(window.location.search).get("page");
   return parseInt(p) || 1;
 }
 
-/* Determine medal icon based on rank */
 function getMedalIcon(rank) {
   if (rank === 1) return "🥇";
   if (rank === 2) return "🥈";
@@ -27,26 +24,132 @@ function getMedalIcon(rank) {
   return null;
 }
 
-function getRankColor(rank) {
-  if (rank === 1) return "text-amber-400";
-  if (rank === 2) return "text-gray-300";
-  if (rank === 3) return "text-orange-400";
-  return "text-gray-400";
-}
+function LeaderboardRow({ user, currentUserId, delay }) {
+  const medal = getMedalIcon(user.rank);
+  const isCurrentUser = user._id === currentUserId;
+  const isTop3 = user.rank <= 3;
 
-function getRankBgColor(rank) {
-  if (rank === 1) return "bg-amber-500/10 border-amber-500/30";
-  if (rank === 2) return "bg-gray-500/10 border-gray-500/30";
-  if (rank === 3) return "bg-orange-500/10 border-orange-500/30";
-  return "bg-white/5 border-white/10";
-}
-
-function PointsBadge({ points }) {
   return (
-    <div className="flex items-center gap-2 px-4 py-2 rounded-xl bg-indigo-500/15 border border-indigo-500/30">
-      <Zap size={16} className="text-indigo-400" />
-      <span className="font-bold text-indigo-300 tabular-nums">{points}</span>
-    </div>
+    <motion.div
+      initial={{ opacity: 0, x: -12 }}
+      animate={{ opacity: 1, x: 0 }}
+      transition={{ delay }}
+      style={{
+        background: isCurrentUser
+          ? "rgba(201,168,76,0.12)"
+          : isTop3
+            ? "rgba(201,168,76,0.05)"
+            : "transparent",
+        borderBottom: "1px solid rgba(201,168,76,0.06)",
+        padding: "18px 24px",
+        display: "grid",
+        gridTemplateColumns: "80px 1fr auto",
+        alignItems: "center",
+        gap: 16,
+        transition: "background 0.2s",
+      }}
+      className="hover:bg-[rgba(201,168,76,0.08)]"
+    >
+      {/* Rank */}
+      <div
+        style={{
+          display: "flex",
+          alignItems: "center",
+          gap: 8,
+          padding: "8px 12px",
+          borderRadius: 8,
+          background: isTop3
+            ? "rgba(201,168,76,0.15)"
+            : "rgba(201,168,76,0.06)",
+          border: "1px solid rgba(201,168,76,0.2)",
+        }}
+      >
+        {medal && <span style={{ fontSize: 20 }}>{medal}</span>}
+        <span
+          style={{
+            fontFamily: "var(--font-display)",
+            fontSize: 16,
+            color: isTop3 ? "var(--g-gold)" : "var(--g-text)",
+            fontWeight: "bold",
+          }}
+        >
+          #{user.rank}
+        </span>
+      </div>
+
+      {/* Name */}
+      <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
+        <div
+          style={{
+            width: 40,
+            height: 40,
+            borderRadius: "50%",
+            background: "linear-gradient(135deg, rgba(201,168,76,0.3), rgba(201,168,76,0.15))",
+            border: "1px solid rgba(201,168,76,0.25)",
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "center",
+            fontFamily: "var(--font-display)",
+            fontSize: 14,
+            color: "var(--g-gold)",
+            flexShrink: 0,
+          }}
+        >
+          {(user.fullName || user.name || "?")
+            .split(" ")
+            .map((n) => n[0])
+            .join("")
+            .toUpperCase()
+            .slice(0, 2)}
+        </div>
+        <span
+          style={{
+            fontFamily: "var(--font-body)",
+            fontSize: 14,
+            fontWeight: 600,
+            color: isCurrentUser ? "var(--g-gold)" : "var(--g-cream)",
+          }}
+        >
+          {user.fullName || user.name || "Unknown"}
+          {isCurrentUser && (
+            <span
+              style={{
+                fontSize: 10,
+                color: "var(--g-muted)",
+                fontWeight: 400,
+                marginLeft: 8,
+              }}
+            >
+              (you)
+            </span>
+          )}
+        </span>
+      </div>
+
+      {/* Points */}
+      <div
+        style={{
+          display: "flex",
+          alignItems: "center",
+          gap: 8,
+          padding: "8px 16px",
+          borderRadius: 8,
+          background: "rgba(201,168,76,0.1)",
+          border: "1px solid rgba(201,168,76,0.2)",
+        }}
+      >
+        <Zap size={14} style={{ color: "var(--g-gold)" }} />
+        <span
+          style={{
+            fontFamily: "var(--font-display)",
+            fontSize: 18,
+            color: "var(--g-gold)",
+          }}
+        >
+          {user.totalPoints || user.points || 0}
+        </span>
+      </div>
+    </motion.div>
   );
 }
 
@@ -62,16 +165,18 @@ export default function LeaderboardPage() {
   });
   const [loading, setLoading] = useState(true);
   const [message, setMessage] = useState("");
+  const [currentUserId, setCurrentUserId] = useState(null);
 
-  /* Read page from URL on mount and on popstate (back/forward) */
   useEffect(() => {
+    const user = getUser();
+    if (user) setCurrentUserId(user._id);
+
     const sync = () => setCurrentPage(getPageFromUrl());
     sync();
     window.addEventListener("popstate", sync);
     return () => window.removeEventListener("popstate", sync);
   }, []);
 
-  /* Fetch whenever currentPage changes */
   useEffect(() => {
     (async () => {
       try {
@@ -103,194 +208,263 @@ export default function LeaderboardPage() {
     }
   };
 
-  const handleGoToPage = (pageNum) => {
-    router.push(`/user/leaderboard?page=${pageNum}`);
-    setCurrentPage(pageNum);
-  };
-
   if (loading) {
     return (
-      <div className="min-h-[calc(100vh-180px)] flex items-center justify-center">
-        <div className="flex flex-col items-center gap-4 text-gray-400">
-          <div className="h-10 w-10 rounded-full border-2 border-white/20 border-t-white/80 animate-spin" />
-          <span className="text-sm tracking-wide">Loading leaderboard…</span>
+      <div className="min-h-[calc(100vh-200px)] flex items-center justify-center">
+        <div className="flex flex-col items-center gap-4">
+          <div
+            style={{
+              width: 36,
+              height: 36,
+              border: "2px solid rgba(201,168,76,0.15)",
+              borderTopColor: "var(--g-gold)",
+              borderRadius: "50%",
+            }}
+            className="animate-spin"
+          />
+          <span
+            style={{
+              fontFamily: "var(--font-body)",
+              fontSize: 12,
+              color: "var(--g-text)",
+              letterSpacing: "0.08em",
+            }}
+          >
+            Loading leaderboard…
+          </span>
         </div>
       </div>
     );
   }
 
   return (
-    <div className="space-y-6 sm:space-y-8">
-      {/* Header */}
-      <div className="flex flex-col gap-4 sm:gap-6 sm:flex-row sm:items-end sm:justify-between">
-        <div>
-          <p className="text-[9px] sm:text-[10px] text-gray-500 uppercase tracking-widest mb-1 flex items-center gap-2">
-            <Trophy size={13} className="text-amber-400" />
-            Leaderboard
-          </p>
-          <h1 className="text-2xl sm:text-3xl lg:text-4xl font-black tracking-tight">
-            Global Rankings
+    <div className="space-y-7 sm:space-y-9 pb-12">
+      {/* Page header */}
+      <motion.div initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }}>
+        <p
+          style={{
+            fontFamily: "var(--font-body)",
+            fontSize: 10,
+            fontWeight: 700,
+            letterSpacing: "0.25em",
+            color: "var(--g-gold-dim)",
+            textTransform: "uppercase",
+            marginBottom: 8,
+          }}
+        >
+          Rankings
+        </p>
+        <div style={{ display: "flex", alignItems: "center", gap: 12, flexWrap: "wrap", marginBottom: 10 }}>
+          <h1
+            style={{
+              fontFamily: "var(--font-display)",
+              fontSize: "clamp(32px,5vw,52px)",
+              color: "var(--g-cream)",
+              letterSpacing: "0.02em",
+              lineHeight: 1.05,
+            }}
+          >
+            GLOBAL LEADERBOARD
           </h1>
+          <Crown size={32} style={{ color: "var(--g-gold)" }} />
         </div>
-        <div className="flex items-center gap-3 text-xs sm:text-sm text-gray-400">
-          <span className="font-semibold">
-            {pagination.totalUsers.toLocaleString()} players
-          </span>
-          <span className="text-gray-600">•</span>
-          <span>
+        <div style={{ display: "flex", alignItems: "center", gap: 12, flexWrap: "wrap" }}>
+          <p style={{ fontFamily: "var(--font-body)", fontSize: 13, color: "var(--g-text)" }}>
+            {pagination.totalUsers.toLocaleString()} players competing worldwide
+          </p>
+          <span style={{ color: "var(--g-muted)" }}>•</span>
+          <p style={{ fontFamily: "var(--font-body)", fontSize: 12, color: "var(--g-muted)" }}>
             Page {pagination.currentPage} of {pagination.totalPages}
-          </span>
+          </p>
         </div>
-      </div>
+      </motion.div>
 
       {/* Error message */}
       {message && (
-        <div className="rounded-xl border border-red-500/20 bg-red-500/5 px-4 sm:px-5 py-3 sm:py-4 text-xs sm:text-sm text-red-300">
-          {message}
+        <div
+          style={{
+            background: "rgba(139,32,32,0.1)",
+            border: "1px solid rgba(139,32,32,0.3)",
+            borderRadius: 8,
+            padding: "14px 18px",
+          }}
+        >
+          <p style={{ fontFamily: "var(--font-body)", fontSize: 13, color: "#ff6b6b" }}>
+            {message}
+          </p>
         </div>
       )}
 
-      {/* Empty state */}
+      {/* Leaderboard */}
       {leaderboard.length === 0 ? (
-        <div className="rounded-2xl border border-white/8 bg-[#111629] p-8 sm:p-16 text-center space-y-4">
-          <div className="text-4xl sm:text-5xl">📊</div>
-          <p className="text-base sm:text-lg font-bold text-white">
-            No players found
+        <div
+          style={{
+            background: "linear-gradient(135deg, rgba(20,18,6,0.85) 0%, rgba(12,11,6,0.85) 100%)",
+            border: "1px solid rgba(201,168,76,0.12)",
+            borderRadius: 16,
+            padding: "64px 32px",
+            textAlign: "center",
+          }}
+        >
+          <div style={{ fontSize: 48, marginBottom: 16 }}>📊</div>
+          <p
+            style={{
+              fontFamily: "var(--font-display)",
+              fontSize: 24,
+              color: "var(--g-cream)",
+              marginBottom: 8,
+            }}
+          >
+            NO PLAYERS FOUND
           </p>
-          <p className="text-xs sm:text-sm text-gray-400">Try again later</p>
+          <p style={{ fontFamily: "var(--font-body)", fontSize: 13, color: "var(--g-text)" }}>
+            Try again later
+          </p>
         </div>
       ) : (
         <>
-          {/* Desktop View */}
-          <div className="hidden md:block">
-            <div className="grid grid-cols-[80px_1fr_1fr] gap-4 px-6 py-4 rounded-t-2xl border-b border-white/10 bg-white/3 text-[10px] font-bold uppercase tracking-widest text-gray-500">
-              <div>Rank</div>
-              <div>Player</div>
-              <div className="text-right">Points</div>
+          <div
+            style={{
+              background: "linear-gradient(135deg, rgba(20,18,6,0.85) 0%, rgba(12,11,6,0.85) 100%)",
+              border: "1px solid rgba(201,168,76,0.12)",
+              borderRadius: 16,
+              overflow: "hidden",
+            }}
+          >
+            {/* Header */}
+            <div
+              style={{
+                background: "rgba(201,168,76,0.08)",
+                borderBottom: "1px solid rgba(201,168,76,0.1)",
+                padding: "16px 24px",
+                display: "grid",
+                gridTemplateColumns: "80px 1fr auto",
+                gap: 16,
+              }}
+            >
+              <span
+                style={{
+                  fontFamily: "var(--font-body)",
+                  fontSize: 10,
+                  fontWeight: 700,
+                  letterSpacing: "0.2em",
+                  color: "var(--g-muted)",
+                  textTransform: "uppercase",
+                }}
+              >
+                Rank
+              </span>
+              <span
+                style={{
+                  fontFamily: "var(--font-body)",
+                  fontSize: 10,
+                  fontWeight: 700,
+                  letterSpacing: "0.2em",
+                  color: "var(--g-muted)",
+                  textTransform: "uppercase",
+                }}
+              >
+                Player
+              </span>
+              <span
+                style={{
+                  fontFamily: "var(--font-body)",
+                  fontSize: 10,
+                  fontWeight: 700,
+                  letterSpacing: "0.2em",
+                  color: "var(--g-muted)",
+                  textTransform: "uppercase",
+                  textAlign: "right",
+                }}
+              >
+                Points
+              </span>
             </div>
 
-            <div className="space-y-2 rounded-b-2xl border border-t-0 border-white/10 bg-[#111629]/50 overflow-hidden">
-              {leaderboard.map((user, index) => {
-                const medal = getMedalIcon(user.rank);
-                const rankColor = getRankColor(user.rank);
-                const rankBgColor = getRankBgColor(user.rank);
-                return (
-                  <div
-                    key={user._id}
-                    className={`grid grid-cols-[80px_1fr_1fr] gap-4 px-6 py-4 items-center transition-colors duration-150 border-b border-white/5 last:border-0 hover:bg-white/5 ${
-                      index === 0 ? "bg-amber-500/5" : ""
-                    }`}
-                  >
-                    <div className={`flex items-center gap-2 px-3 py-2 rounded-lg border ${rankBgColor}`}>
-                      {medal && <span className="text-lg">{medal}</span>}
-                      <span className={`font-bold text-sm ${rankColor}`}>#{user.rank}</span>
-                    </div>
-
-                    <div className="flex items-center gap-3">
-                      <div className="w-10 h-10 rounded-full bg-gradient-to-br from-indigo-500 to-purple-600 flex items-center justify-center font-bold text-white text-sm flex-shrink-0">
-                        {user.fullName
-                          .split(" ")
-                          .map((n) => n[0])
-                          .join("")
-                          .slice(0, 2)
-                          .toUpperCase()}
-                      </div>
-                      <p className="text-sm font-semibold text-white truncate">{user.fullName}</p>
-                    </div>
-
-                    <div className="text-right">
-                      <div className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-indigo-500/15 border border-indigo-500/30">
-                        <Zap size={14} className="text-indigo-400" />
-                        <span className="font-bold text-indigo-300 tabular-nums">{user.totalPoints}</span>
-                      </div>
-                    </div>
-                  </div>
-                );
-              })}
-            </div>
-          </div>
-
-          {/* Mobile View */}
-          <div className="md:hidden space-y-3">
-            {leaderboard.map((user) => {
-              const medal = getMedalIcon(user.rank);
-              const rankColor = getRankColor(user.rank);
-              const rankBgColor = getRankBgColor(user.rank);
-              return (
-                <div
+            {/* Rows */}
+            <div>
+              {leaderboard.map((user, index) => (
+                <LeaderboardRow
                   key={user._id}
-                  className={`rounded-xl border p-4 transition-colors duration-150 flex items-center justify-between gap-3 ${
-                    user.rank <= 3 ? "border-white/10 bg-white/5" : "border-white/8 bg-[#111629]"
-                  }`}
-                >
-                  <div className="flex items-center gap-2.5 min-w-0 flex-1">
-                    <div className={`flex items-center gap-1 px-2 py-1.5 rounded-lg border flex-shrink-0 ${rankBgColor}`}>
-                      {medal && <span className="text-base">{medal}</span>}
-                      <span className={`font-bold text-xs ${rankColor}`}>#{user.rank}</span>
-                    </div>
-                    <div className="w-8 h-8 rounded-full bg-gradient-to-br from-indigo-500 to-purple-600 flex items-center justify-center font-bold text-white text-xs flex-shrink-0">
-                      {user.fullName
-                        .split(" ")
-                        .map((n) => n[0])
-                        .join("")
-                        .slice(0, 2)
-                        .toUpperCase()}
-                    </div>
-                    <p className="text-sm font-semibold text-white truncate">{user.fullName}</p>
-                  </div>
-                  <PointsBadge points={user.totalPoints} />
-                </div>
-              );
-            })}
+                  user={user}
+                  currentUserId={currentUserId}
+                  delay={index * 0.03}
+                />
+              ))}
+            </div>
           </div>
 
           {/* Pagination */}
           {pagination.totalPages > 1 && (
-            <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 pt-4">
+            <div
+              style={{
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "space-between",
+                gap: 16,
+                flexWrap: "wrap",
+              }}
+            >
               <button
                 onClick={handlePrevPage}
                 disabled={currentPage === 1}
-                className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-4 py-2.5 sm:py-2 rounded-lg border border-white/10 text-gray-300 hover:bg-white/5 hover:text-white disabled:opacity-50 disabled:cursor-not-allowed transition-colors text-sm font-medium"
+                style={{
+                  fontFamily: "var(--font-body)",
+                  fontSize: 13,
+                  fontWeight: 600,
+                  letterSpacing: "0.05em",
+                  display: "flex",
+                  alignItems: "center",
+                  gap: 8,
+                  padding: "10px 20px",
+                  borderRadius: 8,
+                  background: currentPage === 1 ? "rgba(201,168,76,0.05)" : "rgba(201,168,76,0.12)",
+                  border: "1px solid rgba(201,168,76,0.2)",
+                  color: currentPage === 1 ? "var(--g-muted)" : "var(--g-cream)",
+                  cursor: currentPage === 1 ? "not-allowed" : "pointer",
+                  transition: "all 0.2s",
+                }}
+                className={currentPage === 1 ? "" : "hover:bg-[rgba(201,168,76,0.2)]"}
               >
                 <ChevronLeft size={16} />
-                <span>Previous</span>
+                Previous
               </button>
 
-              <div className="flex items-center justify-center gap-2 overflow-x-auto">
-                {Array.from({ length: Math.min(5, pagination.totalPages) }).map((_, i) => {
-                  let pageNum;
-                  if (pagination.totalPages <= 5) {
-                    pageNum = i + 1;
-                  } else if (currentPage <= 3) {
-                    pageNum = i + 1;
-                  } else if (currentPage >= pagination.totalPages - 2) {
-                    pageNum = pagination.totalPages - 4 + i;
-                  } else {
-                    pageNum = currentPage - 2 + i;
-                  }
-                  if (pageNum < 1 || pageNum > pagination.totalPages) return null;
-                  return (
-                    <button
-                      key={pageNum}
-                      onClick={() => handleGoToPage(pageNum)}
-                      className={`h-8 w-8 text-xs font-medium rounded-lg transition-colors flex-shrink-0 ${
-                        currentPage === pageNum
-                          ? "bg-indigo-600 text-white"
-                          : "border border-white/10 text-gray-400 hover:bg-white/5 hover:text-white"
-                      }`}
-                    >
-                      {pageNum}
-                    </button>
-                  );
-                })}
-              </div>
+              <span
+                style={{
+                  fontFamily: "var(--font-body)",
+                  fontSize: 12,
+                  color: "var(--g-text)",
+                }}
+              >
+                Page {currentPage} of {pagination.totalPages}
+              </span>
 
               <button
                 onClick={handleNextPage}
                 disabled={currentPage === pagination.totalPages}
-                className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-4 py-2.5 sm:py-2 rounded-lg border border-white/10 text-gray-300 hover:bg-white/5 hover:text-white disabled:opacity-50 disabled:cursor-not-allowed transition-colors text-sm font-medium"
+                style={{
+                  fontFamily: "var(--font-body)",
+                  fontSize: 13,
+                  fontWeight: 600,
+                  letterSpacing: "0.05em",
+                  display: "flex",
+                  alignItems: "center",
+                  gap: 8,
+                  padding: "10px 20px",
+                  borderRadius: 8,
+                  background:
+                    currentPage === pagination.totalPages
+                      ? "rgba(201,168,76,0.05)"
+                      : "rgba(201,168,76,0.12)",
+                  border: "1px solid rgba(201,168,76,0.2)",
+                  color: currentPage === pagination.totalPages ? "var(--g-muted)" : "var(--g-cream)",
+                  cursor: currentPage === pagination.totalPages ? "not-allowed" : "pointer",
+                  transition: "all 0.2s",
+                }}
+                className={currentPage === pagination.totalPages ? "" : "hover:bg-[rgba(201,168,76,0.2)]"}
               >
-                <span>Next</span>
+                Next
                 <ChevronRight size={16} />
               </button>
             </div>

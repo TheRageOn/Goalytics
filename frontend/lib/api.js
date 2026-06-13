@@ -4,6 +4,15 @@
  * Handles authentication tokens, request/response processing, and error handling.
  */
 
+import {
+  mockUser,
+  mockDashboardStats,
+  mockMatches,
+  mockPredictions,
+  mockLeaderboard,
+  useMockData,
+} from "./mockData";
+
 /* API base URL - update when deploying */
 const API_BASE_URL =
   process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000/api";
@@ -110,6 +119,15 @@ export function removeUser() {
  * @returns {Promise<Object>} Matches data
  */
 export async function fetchMatches() {
+  // Use mock data if enabled
+  if (useMockData()) {
+    return new Promise((resolve) => {
+      setTimeout(() => {
+        resolve({ data: mockMatches });
+      }, 500);
+    });
+  }
+
   const response = await fetch(`${API_BASE_URL}/matches`);
   const data = await response.json();
   if (!response.ok) {
@@ -164,6 +182,15 @@ export async function fetchMatchById(id) {
  * @returns {Promise<Object>} User's predictions
  */
 export async function getUserPredictions() {
+  // Use mock data if enabled
+  if (useMockData()) {
+    return new Promise((resolve) => {
+      setTimeout(() => {
+        resolve({ data: mockPredictions });
+      }, 500);
+    });
+  }
+
   const token = getToken();
   if (!token) throw new Error("Not authenticated");
 
@@ -372,6 +399,27 @@ export function logout() {
  * @returns {Promise<Object>} Leaderboard data with pagination
  */
 export async function fetchLeaderboard(page = 1, limit = 100) {
+  // Use mock data if enabled
+  if (useMockData()) {
+    return new Promise((resolve) => {
+      setTimeout(() => {
+        const start = (page - 1) * limit;
+        const end = start + limit;
+        const paginatedData = mockLeaderboard.slice(start, end);
+        
+        resolve({
+          data: paginatedData,
+          pagination: {
+            currentPage: page,
+            totalPages: Math.ceil(mockLeaderboard.length / limit),
+            totalUsers: mockLeaderboard.length,
+            usersPerPage: limit,
+          },
+        });
+      }, 500);
+    });
+  }
+
   const response = await fetch(
     `${API_BASE_URL}/users/leaderboard?page=${page}&limit=${limit}`
   );
@@ -578,6 +626,15 @@ export async function updateWithdrawalStatus(withdrawalId) {
  * @returns {Promise<Object>} Dashboard stats with points, predictions, leaderboard, etc.
  */
 export async function getUserDashboardStats() {
+  // Use mock data if enabled
+  if (useMockData()) {
+    return new Promise((resolve) => {
+      setTimeout(() => {
+        resolve({ data: mockDashboardStats });
+      }, 500); // Simulate network delay
+    });
+  }
+
   const token = getToken();
   if (!token) throw new Error("Not authenticated");
 

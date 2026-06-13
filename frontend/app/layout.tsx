@@ -4,22 +4,25 @@
  */
 
 import type { Metadata } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
+import { Bebas_Neue, Inter } from "next/font/google";
 import "./globals.css";
+import MockModeToggle from "@/components/MockModeToggle";
 
-const geistSans = Geist({
-  variable: "--font-geist-sans",
+const bebasNeue = Bebas_Neue({
+  weight: "400",
+  variable: "--font-bebas",
   subsets: ["latin"],
 });
 
-const geistMono = Geist_Mono({
-  variable: "--font-geist-mono",
+const inter = Inter({
+  weight: ["300", "400", "500"],
+  variable: "--font-inter",
   subsets: ["latin"],
 });
 
 export const metadata: Metadata = {
-  title: "Goalytics - Football Prediction Platform",
-  description: "Predict football matches and compete on the leaderboard",
+  title: "Goalytics - FIFA World Cup 2026 Prediction Platform",
+  description: "Predict every moment. Compete with football fans globally across all 104 matches.",
 };
 
 export default function RootLayout({
@@ -30,9 +33,14 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
+      data-scroll-behavior="smooth"
+      className={`${bebasNeue.variable} ${inter.variable} antialiased`}
     >
-      <body className="min-h-full flex flex-col">{children}</body>
+      <body className="min-h-screen flex flex-col bg-transparent text-[#EDE8DF]">
+        {children}
+        <MockModeToggle />
+      </body>
     </html>
   );
 }
+
