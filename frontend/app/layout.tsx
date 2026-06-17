@@ -6,7 +6,6 @@
 import type { Metadata } from "next";
 import { Bebas_Neue, Inter } from "next/font/google";
 import "./globals.css";
-import MockModeToggle from "@/components/MockModeToggle";
 
 const bebasNeue = Bebas_Neue({
   weight: "400",
@@ -38,7 +37,6 @@ export default function RootLayout({
     >
       <body className="min-h-screen flex flex-col bg-transparent text-[#EDE8DF]">
         {children}
-        <MockModeToggle />
       </body>
     </html>
   );
