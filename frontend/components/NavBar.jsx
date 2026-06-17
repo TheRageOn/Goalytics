@@ -1,8 +1,7 @@
 /*
- * Navigation Bar Component (User)
- * Displays authenticated user's navigation menu with links to main features.
+ * NavBar — Goalytics User
+ * Matches the gold/dark tactical design system
  */
-
 "use client";
 
 import { useState } from "react";
@@ -12,85 +11,140 @@ import { LogOut, User as UserIcon } from "lucide-react";
 import { logout } from "@/lib/api";
 import LogoutModal from "@/components/LogoutModal";
 
-const navItems = [
-  { label: "Dashboard", href: "/user/dashboard" },
-  { label: "Groups", href: "/user/groups" },
-  { label: "Matches", href: "/user/matches" },
+const NAV_ITEMS = [
+  { label: "Dashboard",      href: "/user/dashboard" },
+  { label: "Groups",         href: "/user/groups" },
+  { label: "Matches",        href: "/user/matches" },
   { label: "My Predictions", href: "/user/predictions" },
-  { label: "Leaderboard", href: "/user/leaderboard" },
+  { label: "Leaderboard",    href: "/user/leaderboard" },
 ];
-
-function classNames(...classes) {
-  return classes.filter(Boolean).join(" ");
-}
 
 export default function NavBar() {
   const pathname = usePathname();
-  const router = useRouter();
-  const [showLogoutModal, setShowLogoutModal] = useState(false);
+  const router   = useRouter();
+  const [showLogout, setShowLogout] = useState(false);
 
   const handleLogoutConfirm = () => {
     logout();
-    setShowLogoutModal(false);
+    setShowLogout(false);
     router.push("/login");
   };
 
   return (
     <>
-      <header className="sticky top-0 z-30 bg-[#050816]/95 backdrop-blur-xl border-b border-white/10">
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 py-4 flex flex-col sm:flex-row items-center justify-between gap-3 sm:gap-4">
-          {/* Logo */}
-          <Link href="/user/dashboard" className="text-xl sm:text-2xl font-bold text-green-400 flex-shrink-0">
-            ⚽ Goalytics
+      <style>{`
+        .nav-link          { font-family:var(--font-body); font-size:12px; font-weight:500;
+                             letter-spacing:.08em; padding:6px 14px; border-radius:4px;
+                             color:var(--g-text); text-decoration:none;
+                             transition:color .15s, background .15s; white-space:nowrap; }
+        .nav-link:hover    { color:var(--g-cream); background:rgba(201,168,76,.07); }
+        .nav-link.active   { color:var(--g-gold);  background:rgba(201,168,76,.12);
+                             border:1px solid rgba(201,168,76,.25); }
+        .nav-link:not(.active){ border:1px solid transparent; }
+
+        .nav-btn           { display:inline-flex; align-items:center; gap:6px;
+                             font-family:var(--font-body); font-size:11px; font-weight:600;
+                             letter-spacing:.1em; padding:7px 14px; border-radius:4px;
+                             cursor:pointer; transition:all .15s; white-space:nowrap; }
+        .nav-btn-ghost     { background:transparent; border:1px solid rgba(201,168,76,.18);
+                             color:var(--g-text); }
+        .nav-btn-ghost:hover{ background:rgba(201,168,76,.08); border-color:rgba(201,168,76,.35);
+                              color:var(--g-cream); }
+        .nav-btn-logout    { background:transparent; border:1px solid rgba(201,168,76,.14);
+                             color:var(--g-muted); }
+        .nav-btn-logout:hover{ background:rgba(139,32,32,.25); border-color:rgba(139,32,32,.5);
+                               color:#e87070; }
+      `}</style>
+
+      <header style={{
+        position:   "sticky",
+        top:        0,
+        zIndex:     50,
+        background: "rgba(8,8,6,.92)",
+        backdropFilter: "blur(20px)",
+        borderBottom: "1px solid rgba(201,168,76,.1)",
+      }}>
+        <div style={{
+          maxWidth: 1200,
+          margin:   "0 auto",
+          padding:  "0 32px",
+          height:   64,
+          display:  "flex",
+          alignItems: "center",
+          justifyContent: "space-between",
+          gap: 24,
+        }}>
+
+          {/* ── Logo ── */}
+          <Link href="/user/dashboard" style={{ textDecoration: "none", flexShrink: 0 }}>
+            <span style={{
+              fontFamily: "var(--font-display)",
+              fontSize:   22,
+              color:      "var(--g-cream)",
+              letterSpacing: ".06em",
+              display:    "flex",
+              alignItems: "center",
+              gap:        8,
+            }}>
+              {/* pitch icon */}
+              <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
+                <rect x="1" y="3" width="18" height="14" rx="2"
+                      stroke="rgba(201,168,76,.7)" strokeWidth="1.4"/>
+                <line x1="10" y1="3" x2="10" y2="17"
+                      stroke="rgba(201,168,76,.4)" strokeWidth="1"/>
+                <circle cx="10" cy="10" r="3"
+                        stroke="rgba(201,168,76,.4)" strokeWidth="1"/>
+              </svg>
+              GOALYTICS
+            </span>
           </Link>
 
-          {/* Navigation items */}
-          <nav className="flex flex-wrap items-center justify-center gap-2 sm:gap-3">
-            {navItems.map((item) => (
+          {/* ── Nav links ── */}
+          <nav style={{
+            display:    "flex",
+            alignItems: "center",
+            gap:        2,
+            flex:       1,
+            justifyContent: "center",
+            flexWrap:   "wrap",
+          }}>
+            {NAV_ITEMS.map(item => (
               <Link
                 key={item.href}
                 href={item.href}
-                className={classNames(
-                  "px-3 sm:px-4 py-2 rounded-full text-xs sm:text-sm font-medium transition",
-                  pathname === item.href
-                    ? "bg-green-400 text-black"
-                    : "text-gray-300 hover:bg-white/10 hover:text-white",
-                )}
+                className={`nav-link${pathname === item.href ? " active" : ""}`}
               >
                 {item.label}
               </Link>
             ))}
           </nav>
 
-          {/* Right actions */}
-          <div className="flex items-center gap-2 sm:gap-3">
-            <Link href="/user/profile">
-              <button
-                type="button"
-                className="inline-flex items-center justify-center gap-2 px-3 sm:px-4 py-2 rounded-full border border-indigo-400/30 text-indigo-300 hover:bg-indigo-400/20 hover:border-indigo-400/50 transition"
-                title="View profile"
-              >
-                <UserIcon size={16} className="hidden sm:block" />
-                <span className="text-xs sm:text-sm font-medium">Profile</span>
+          {/* ── Right actions ── */}
+          <div style={{ display: "flex", alignItems: "center", gap: 8, flexShrink: 0 }}>
+            <Link href="/user/profile" style={{ textDecoration: "none" }}>
+              <button type="button" className="nav-btn nav-btn-ghost">
+                <UserIcon size={13} />
+                Profile
               </button>
             </Link>
 
             <button
               type="button"
-              onClick={() => setShowLogoutModal(true)}
-              className="inline-flex items-center gap-2 px-3 sm:px-4 py-2 rounded-full border border-green-400/30 text-green-300 hover:bg-green-400 hover:text-black transition"
+              className="nav-btn nav-btn-logout"
+              onClick={() => setShowLogout(true)}
             >
-              <LogOut size={16} />
-              <span className="text-xs sm:text-sm font-medium">Logout</span>
+              <LogOut size={13} />
+              Logout
             </button>
           </div>
+
         </div>
       </header>
 
       <LogoutModal
-        isOpen={showLogoutModal}
+        isOpen={showLogout}
         onConfirm={handleLogoutConfirm}
-        onCancel={() => setShowLogoutModal(false)}
+        onCancel={() => setShowLogout(false)}
       />
     </>
   );

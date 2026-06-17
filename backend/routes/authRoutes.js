@@ -18,6 +18,13 @@ const authLimiter = rateLimit({
   message: { message: "Too many attempts. Please try again after 15 minutes." },
   standardHeaders: true,
   legacyHeaders: false,
+  skip: (req) => req.method === 'OPTIONS', // Skip rate limiting for preflight requests
+  handler: (req, res) => {
+    // Ensure CORS headers are set even on rate limit error
+    res.header('Access-Control-Allow-Origin', req.headers.origin || '*');
+    res.header('Access-Control-Allow-Credentials', 'true');
+    res.status(429).json({ message: "Too many attempts. Please try again after 15 minutes." });
+  }
 });
 
 /* POST - Register a new user */

@@ -1,7 +1,6 @@
 /*
  * LogoutModal
- * Confirmation dialog shown before logging out.
- * Rendered as a portal-style fixed overlay with backdrop blur.
+ * Confirmation dialog - matches dashboard minimal aesthetic
  */
 
 "use client";
@@ -30,53 +29,158 @@ export default function LogoutModal({ isOpen, onConfirm, onCancel }) {
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
-          transition={{ duration: 0.18 }}
-          className="fixed inset-0 z-[200] flex items-center justify-center px-4 bg-black/70 backdrop-blur-sm"
+          transition={{ duration: 0.15 }}
+          style={{
+            position: 'fixed',
+            inset: 0,
+            zIndex: 200,
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            padding: '16px',
+            background: 'rgba(0,0,0,0.75)',
+            backdropFilter: 'blur(8px)',
+          }}
           onClick={onCancel}
         >
-          {/* Card — stop click propagation so clicking inside doesn't close */}
+          {/* Card */}
           <motion.div
             key="logout-card"
-            initial={{ opacity: 0, scale: 0.93, y: 12 }}
+            initial={{ opacity: 0, scale: 0.96, y: 16 }}
             animate={{ opacity: 1, scale: 1, y: 0 }}
-            exit={{ opacity: 0, scale: 0.93, y: 12 }}
+            exit={{ opacity: 0, scale: 0.96, y: 16 }}
             transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
-            className="relative w-full max-w-sm rounded-2xl border border-white/10 bg-[#0f1525] p-7 shadow-2xl"
+            style={{
+              position: 'relative',
+              width: '100%',
+              maxWidth: '400px',
+              background: 'rgba(16,14,4,0.98)',
+              border: '1px solid rgba(201,168,76,0.18)',
+              borderRadius: '12px',
+              padding: '32px',
+              boxShadow: '0 16px 48px rgba(0,0,0,0.5)',
+            }}
             onClick={(e) => e.stopPropagation()}
           >
             {/* Close button */}
             <button
               onClick={onCancel}
-              className="absolute top-4 right-4 h-7 w-7 flex items-center justify-center rounded-lg bg-white/5 hover:bg-white/10 border border-white/8 text-gray-400 hover:text-white transition-colors"
+              style={{
+                position: 'absolute',
+                top: '16px',
+                right: '16px',
+                width: '28px',
+                height: '28px',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                borderRadius: '6px',
+                background: 'rgba(0,0,0,0.3)',
+                border: '1px solid rgba(201,168,76,0.08)',
+                color: 'var(--g-muted)',
+                cursor: 'pointer',
+                transition: 'all 0.2s',
+              }}
+              onMouseEnter={(e) => {
+                e.currentTarget.style.background = 'rgba(201,168,76,0.08)';
+                e.currentTarget.style.color = 'var(--g-gold)';
+              }}
+              onMouseLeave={(e) => {
+                e.currentTarget.style.background = 'rgba(0,0,0,0.3)';
+                e.currentTarget.style.color = 'var(--g-muted)';
+              }}
               aria-label="Cancel"
             >
-              <X size={14} />
+              <X size={14} strokeWidth={2.5} />
             </button>
 
             {/* Icon */}
-            <div className="flex items-center justify-center w-12 h-12 rounded-xl bg-red-500/10 border border-red-500/20 mb-5">
-              <LogOut size={22} className="text-red-400" />
+            <div style={{
+              display: 'inline-flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              width: '48px',
+              height: '48px',
+              borderRadius: '10px',
+              background: 'rgba(139,32,32,0.12)',
+              border: '1px solid rgba(139,32,32,0.25)',
+              marginBottom: '20px',
+            }}>
+              <LogOut size={22} style={{ color: 'var(--g-rust-bright)' }} strokeWidth={2.5} />
             </div>
 
             {/* Text */}
-            <h2 className="text-lg font-black text-white mb-1">
-              Log out?
+            <h2 style={{
+              fontFamily: 'var(--font-display)',
+              fontSize: '22px',
+              color: 'var(--g-cream)',
+              letterSpacing: '0.01em',
+              marginBottom: '8px',
+            }}>
+              LOG OUT?
             </h2>
-            <p className="text-sm text-gray-400 mb-7 leading-relaxed">
+            <p style={{
+              fontFamily: 'var(--font-body)',
+              fontSize: '13px',
+              color: 'var(--g-muted)',
+              lineHeight: '1.5',
+              marginBottom: '28px',
+            }}>
               You'll need to sign in again to access your account.
             </p>
 
             {/* Actions */}
-            <div className="flex gap-3">
+            <div style={{ display: 'flex', gap: '12px' }}>
               <button
                 onClick={onCancel}
-                className="flex-1 rounded-xl border border-white/10 bg-white/4 hover:bg-white/8 px-4 py-2.5 text-sm font-semibold text-gray-300 transition-colors"
+                style={{
+                  flex: 1,
+                  fontFamily: 'var(--font-body)',
+                  fontSize: '12px',
+                  fontWeight: 600,
+                  padding: '12px 16px',
+                  borderRadius: '8px',
+                  border: '1px solid rgba(201,168,76,0.15)',
+                  background: 'rgba(0,0,0,0.3)',
+                  color: 'var(--g-text)',
+                  cursor: 'pointer',
+                  transition: 'all 0.2s',
+                }}
+                onMouseEnter={(e) => {
+                  e.currentTarget.style.background = 'rgba(201,168,76,0.06)';
+                  e.currentTarget.style.color = 'var(--g-cream)';
+                }}
+                onMouseLeave={(e) => {
+                  e.currentTarget.style.background = 'rgba(0,0,0,0.3)';
+                  e.currentTarget.style.color = 'var(--g-text)';
+                }}
               >
                 Cancel
               </button>
               <button
                 onClick={onConfirm}
-                className="flex-1 rounded-xl bg-red-600 hover:bg-red-500 px-4 py-2.5 text-sm font-bold text-white transition-colors shadow-[0_4px_16px_rgba(239,68,68,0.25)]"
+                style={{
+                  flex: 1,
+                  fontFamily: 'var(--font-body)',
+                  fontSize: '12px',
+                  fontWeight: 700,
+                  padding: '12px 16px',
+                  borderRadius: '8px',
+                  border: '1px solid var(--g-rust)',
+                  background: 'var(--g-rust)',
+                  color: 'white',
+                  cursor: 'pointer',
+                  transition: 'all 0.2s',
+                  boxShadow: '0 4px 16px rgba(139,32,32,0.25)',
+                }}
+                onMouseEnter={(e) => {
+                  e.currentTarget.style.background = 'var(--g-rust-bright)';
+                  e.currentTarget.style.borderColor = 'var(--g-rust-bright)';
+                }}
+                onMouseLeave={(e) => {
+                  e.currentTarget.style.background = 'var(--g-rust)';
+                  e.currentTarget.style.borderColor = 'var(--g-rust)';
+                }}
               >
                 Yes, log out
               </button>

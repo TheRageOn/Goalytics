@@ -1,6 +1,6 @@
 /*
  * User Layout — wraps all /user/* pages
- * Centres content, provides consistent padding
+ * Centres content, provides consistent padding with breathing room
  */
 
 "use client";
@@ -12,16 +12,16 @@ export default function UserLayout({ children }: { children: React.ReactNode }) 
     <div
       style={{
         minHeight: "100vh",
-        background: "var(--g-black)", /* let stadium canvas show through if present */
+        background: "var(--g-black)",
       }}
     >
       <NavBar />
-      {/* Page content — centred, max 1200px, comfortable padding */}
+      {/* Page content — centred, max 1240px, generous padding */}
       <main
         style={{
-          maxWidth: 1200,
+          maxWidth: "1240px",
           margin: "0 auto",
-          padding: "36px 32px 64px",
+          padding: "clamp(40px, 5vw, 80px) clamp(24px, 4vw, 48px) clamp(64px, 6vw, 96px)",
         }}
       >
         {children}

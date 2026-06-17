@@ -1,6 +1,6 @@
 /*
  * User Groups Page
- * Displays tournament groups with teams and group stage matches.
+ * Displays tournament groups - matches dashboard aesthetic
  */
 
 "use client";
@@ -15,10 +15,10 @@ function renderFlag(flag) {
   if (!flag) return "🏳️";
   if (flag.startsWith("http") || flag.startsWith("//")) {
     return (
-      <img src={flag} alt="flag" className="w-6 h-4 object-cover rounded-sm" />
+      <img src={flag} alt="flag" className="w-5 h-4 object-cover rounded-sm" />
     );
   }
-  return <span className="text-lg">{flag}</span>;
+  return <span className="text-base">{flag}</span>;
 }
 
 export default function Groups() {
@@ -51,62 +51,178 @@ export default function Groups() {
   }, [router]);
 
   return (
-    <div className="space-y-10">
+    <div className="space-y-8">
+      {/* Header - minimal like dashboard */}
       <motion.section
         initial={{ opacity: 0, y: 12 }}
         animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.6 }}
-        className="mb-10"
+        transition={{ duration: 0.5 }}
       >
-        <p className="text-sm uppercase tracking-[0.35em] text-green-400">
-          Group Stage
+        <p 
+          style={{
+            fontFamily: 'var(--font-body)',
+            fontSize: '9px',
+            fontWeight: 700,
+            letterSpacing: '0.2em',
+            textTransform: 'uppercase',
+            color: 'var(--g-gold)',
+            marginBottom: '12px'
+          }}
+        >
+          GROUP STAGE
         </p>
-        <h1 className="mt-3 text-4xl md:text-5xl font-bold">
-          Group teams and standings view
+        <h1 
+          style={{
+            fontFamily: 'var(--font-display)',
+            fontSize: 'clamp(28px, 4vw, 36px)',
+            color: 'var(--g-cream)',
+            letterSpacing: '0.01em',
+            marginBottom: '8px'
+          }}
+        >
+          TOURNAMENT GROUPS
         </h1>
-        <p className="mt-4 text-gray-400 max-w-2xl">
-          Browse all World Cup groups and the teams in each group, with clean
-          flags and team layout.
+        <p style={{
+          fontFamily: 'var(--font-body)',
+          fontSize: '13px',
+          color: 'var(--g-muted)',
+          maxWidth: '560px'
+        }}>
+          FIFA World Cup 2026 · Group Stage
         </p>
       </motion.section>
 
+      {/* Content */}
       {loading ? (
-        <div className="rounded-3xl border border-white/10 bg-white/5 p-12 text-center text-gray-300">
-          Loading groups...
+        <div 
+          style={{
+            background: 'rgba(16,14,4,0.85)',
+            border: '1px solid rgba(201,168,76,0.11)',
+            borderRadius: '12px',
+            padding: '48px',
+            textAlign: 'center'
+          }}
+        >
+          <div 
+            style={{
+              display: 'inline-block',
+              width: '32px',
+              height: '32px',
+              border: '3px solid rgba(201,168,76,0.15)',
+              borderTopColor: 'var(--g-gold)',
+              borderRadius: '50%',
+              animation: 'spin 0.8s linear infinite'
+            }}
+          />
+          <style>{`@keyframes spin { to { transform: rotate(360deg); } }`}</style>
         </div>
       ) : error ? (
-        <div className="rounded-3xl border border-red-500/20 bg-red-500/10 p-8 text-center text-red-300">
+        <div 
+          style={{
+            background: 'rgba(139,32,32,0.12)',
+            border: '1px solid rgba(139,32,32,0.28)',
+            borderRadius: '12px',
+            padding: '32px',
+            textAlign: 'center',
+            color: 'var(--g-rust-bright)',
+            fontSize: '13px'
+          }}
+        >
           {error}
         </div>
       ) : (
-        <div className="grid gap-5 sm:grid-cols-2 xl:grid-cols-4">
-          {groups.map((group) => (
-            <div
+        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+          {groups.map((group, idx) => (
+            <motion.div
               key={group.group}
-              className="rounded-3xl border border-white/10 bg-white/5 p-5 shadow-xl shadow-black/10"
+              initial={{ opacity: 0, y: 12 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.4, delay: idx * 0.05 }}
+              style={{
+                background: 'rgba(16,14,4,0.85)',
+                border: '1px solid rgba(201,168,76,0.11)',
+                borderRadius: '12px',
+                padding: '18px',
+                transition: 'border-color 0.2s'
+              }}
+              onMouseEnter={(e) => e.currentTarget.style.borderColor = 'rgba(201,168,76,0.28)'}
+              onMouseLeave={(e) => e.currentTarget.style.borderColor = 'rgba(201,168,76,0.11)'}
             >
-              <div className="mb-5">
-                <p className="text-xs text-green-400 uppercase tracking-[0.35em]">
-                  Group
+              {/* Group Header */}
+              <div style={{ marginBottom: '16px', paddingBottom: '12px', borderBottom: '1px solid rgba(201,168,76,0.08)' }}>
+                <p style={{
+                  fontFamily: 'var(--font-body)',
+                  fontSize: '8px',
+                  fontWeight: 700,
+                  letterSpacing: '0.2em',
+                  textTransform: 'uppercase',
+                  color: 'var(--g-text)',
+                  marginBottom: '6px'
+                }}>
+                  GROUP
                 </p>
-                <h2 className="text-2xl font-bold mt-2">{group.group}</h2>
+                <h2 style={{
+                  fontFamily: 'var(--font-display)',
+                  fontSize: '24px',
+                  color: 'var(--g-cream)',
+                  letterSpacing: '0.02em'
+                }}>
+                  {group.group}
+                </h2>
               </div>
-              <div className="space-y-3">
+
+              {/* Teams */}
+              <div className="space-y-2">
                 {group.teams.map((team) => (
                   <div
                     key={team.name}
-                    className="flex items-center gap-3 rounded-2xl border border-white/10 bg-[#0f1227] p-3"
+                    style={{
+                      display: 'flex',
+                      alignItems: 'center',
+                      gap: '10px',
+                      background: 'rgba(0,0,0,0.3)',
+                      border: '1px solid rgba(201,168,76,0.06)',
+                      borderRadius: '8px',
+                      padding: '10px 12px',
+                      transition: 'all 0.2s'
+                    }}
+                    onMouseEnter={(e) => {
+                      e.currentTarget.style.background = 'rgba(201,168,76,0.04)';
+                      e.currentTarget.style.borderColor = 'rgba(201,168,76,0.15)';
+                    }}
+                    onMouseLeave={(e) => {
+                      e.currentTarget.style.background = 'rgba(0,0,0,0.3)';
+                      e.currentTarget.style.borderColor = 'rgba(201,168,76,0.06)';
+                    }}
                   >
-                    <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-white/5">
+                    {/* Flag */}
+                    <div style={{
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                      width: '32px',
+                      height: '32px',
+                      borderRadius: '6px',
+                      background: 'rgba(201,168,76,0.06)',
+                      flexShrink: 0
+                    }}>
                       {renderFlag(team.flag)}
                     </div>
-                    <span className="font-medium text-gray-100">
+                    
+                    {/* Team Name */}
+                    <span style={{
+                      fontFamily: 'var(--font-body)',
+                      fontSize: '12px',
+                      fontWeight: 500,
+                      color: 'var(--g-cream)',
+                      flex: 1
+                    }}>
                       {team.name}
                     </span>
                   </div>
                 ))}
               </div>
-            </div>
+            </motion.div>
           ))}
         </div>
       )}

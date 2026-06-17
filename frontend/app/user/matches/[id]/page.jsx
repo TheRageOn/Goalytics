@@ -1,7 +1,6 @@
 /*
- * Match Detail Page
- * Displays detailed match information with prediction creation/editing form.
- * Allows users to submit and update their score predictions before match starts.
+ * Match Detail Page - Goalytics Gold/Black Aesthetic
+ * Matches dashboard minimal design
  */
 
 "use client";
@@ -14,62 +13,57 @@ import {
   getUserPredictions,
   updatePrediction,
 } from "@/lib/api";
+import { ArrowLeft, Trophy, Target } from "lucide-react";
 
 function renderFlag(flag) {
-  if (!flag) return <span className="text-2xl sm:text-3xl md:text-4xl lg:text-5xl">🏳️</span>;
+  if (!flag) return <span style={{ fontSize: '32px' }}>🏳️</span>;
   if (flag.startsWith("http") || flag.startsWith("//")) {
     return (
       <img
         src={flag}
         alt="flag"
-        className="w-12 h-9 sm:w-16 sm:h-12 md:w-20 md:h-14 lg:w-24 lg:h-16 object-cover rounded-lg shadow-lg"
+        style={{ width: 56, height: 40, objectFit: 'cover', borderRadius: 6 }}
       />
     );
   }
-  return <span className="text-2xl sm:text-3xl md:text-4xl lg:text-5xl">{flag}</span>;
+  return <span style={{ fontSize: '32px' }}>{flag}</span>;
 }
 
 function StatusBadge({ status }) {
-  const map = {
-    "Not Started": {
-      label: "UPCOMING",
-      cls: "bg-sky-500/15 text-sky-300 border-sky-500/30",
-    },
-    Live: {
-      label: "LIVE",
-      cls: "bg-emerald-500/15 text-emerald-300 border-emerald-500/30 animate-pulse",
-    },
-    Finished: {
-      label: "FINISHED",
-      cls: "bg-white/10 text-gray-400 border-white/10",
-    },
+  const config = {
+    "Not Started": { label: "UPCOMING", bg: 'rgba(201,168,76,0.1)', text: 'var(--g-gold)', border: 'rgba(201,168,76,0.2)' },
+    "Live": { label: "LIVE", bg: 'rgba(139,32,32,0.15)', text: 'var(--g-rust-bright)', border: 'rgba(139,32,32,0.3)' },
+    "Finished": { label: "FINISHED", bg: 'rgba(0,0,0,0.3)', text: 'var(--g-muted)', border: 'rgba(201,168,76,0.08)' },
   };
-  const s = map[status] || {
-    label: status?.toUpperCase(),
-    cls: "bg-white/10 text-gray-400 border-white/10",
-  };
+  const s = config[status] || config["Not Started"];
+  
   return (
-    <span
-      className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-[10px] font-bold tracking-widest ${s.cls}`}
-    >
+    <span style={{
+      display: 'inline-flex',
+      alignItems: 'center',
+      gap: '6px',
+      fontFamily: 'var(--font-body)',
+      fontSize: '9px',
+      fontWeight: 700,
+      letterSpacing: '0.15em',
+      padding: '6px 12px',
+      borderRadius: '6px',
+      background: s.bg,
+      color: s.text,
+      border: `1px solid ${s.border}`,
+    }}>
       {status === "Live" && (
-        <span className="h-1.5 w-1.5 rounded-full bg-emerald-400 inline-block" />
+        <span style={{
+          width: 6,
+          height: 6,
+          borderRadius: '50%',
+          background: 'var(--g-rust-bright)',
+          animation: 'pulse 2s ease-in-out infinite',
+        }} />
       )}
       {s.label}
     </span>
   );
-}
-
-const OUTCOME_OPTIONS = [
-  { key: "home", label: "1", sublabel: "Home Win" },
-  { key: "draw", label: "X", sublabel: "Draw" },
-  { key: "away", label: "2", sublabel: "Away Win" },
-];
-
-function OutcomeFromScore(home, away) {
-  if (home > away) return "home";
-  if (home === away) return "draw";
-  return "away";
 }
 
 export default function MatchDetailPage() {
@@ -82,15 +76,12 @@ export default function MatchDetailPage() {
   const [message, setMessage] = useState({ text: "", type: "" });
   const [submitting, setSubmitting] = useState(false);
 
-  const [selectedOutcome, setSelectedOutcome] = useState(null);
   const [homeScore, setHomeScore] = useState(0);
   const [awayScore, setAwayScore] = useState(0);
 
   const [existingPrediction, setExistingPrediction] = useState(null);
   const [remainingUpdates, setRemainingUpdates] = useState(3);
   const [editing, setEditing] = useState(false);
-  const [showConfirm, setShowConfirm] = useState(false);
-  const [confirmAction, setConfirmAction] = useState(null);
 
   useEffect(() => {
     if (!id) return;
@@ -100,10 +91,7 @@ export default function MatchDetailPage() {
         const data = await fetchMatchById(id);
         setMatch(data.data);
       } catch (err) {
-        setMessage({
-          text: err.message || "Failed to load match",
-          type: "error",
-        });
+        setMessage({ text: err.message || "Failed to load match", type: "error" });
       } finally {
         setLoading(false);
       }
@@ -122,11 +110,8 @@ export default function MatchDetailPage() {
         });
         if (mine) {
           setExistingPrediction(mine);
-          const h = mine.predictedHomeScore ?? 0;
-          const a = mine.predictedAwayScore ?? 0;
-          setHomeScore(h);
-          setAwayScore(a);
-          setSelectedOutcome(OutcomeFromScore(h, a));
+          setHomeScore(mine.predictedHomeScore ?? 0);
+          setAwayScore(mine.predictedAwayScore ?? 0);
           const used = mine.predictionCount || 1;
           setRemainingUpdates(Math.max(0, 3 - used));
           setEditing(false);
@@ -134,105 +119,70 @@ export default function MatchDetailPage() {
           setRemainingUpdates(3);
           setEditing(true);
         }
-      } catch {
-        // silent
-      }
+      } catch {}
     })();
   }, [match]);
 
-  useEffect(() => {
-    if (message.type !== "success" || !message.text) return;
-    const timeout = setTimeout(() => {
-      setMessage({ text: "", type: "" });
-    }, 2500);
-    return () => clearTimeout(timeout);
-  }, [message]);
-
   const isPredictable = () => {
     if (!match) return false;
-    return (
-      new Date(match.matchDate) > new Date() && match.status === "Not Started"
-    );
+    return new Date(match.matchDate) > new Date() && match.status === "Not Started";
   };
 
-  const handleOutcomeSelect = (outcome) => {
-    if (!isPredictable() || (existingPrediction && !editing)) return;
-    setSelectedOutcome(outcome);
-    if (outcome === "home") {
-      setHomeScore(1);
-      setAwayScore(0);
-    } else if (outcome === "draw") {
-      setHomeScore(1);
-      setAwayScore(1);
-    } else {
-      setHomeScore(0);
-      setAwayScore(1);
-    }
-  };
-
-  const handleScoreChange = (side, val) => {
-    const n = Math.max(0, parseInt(val) || 0);
-    const h = side === "home" ? n : homeScore;
-    const a = side === "away" ? n : awayScore;
-    if (side === "home") setHomeScore(n);
-    else setAwayScore(n);
-    setSelectedOutcome(OutcomeFromScore(h, a));
-  };
-
-  const submitPrediction = async (action) => {
+  const handleSubmit = async () => {
     if (!isPredictable()) {
-      setMessage({ text: "Prediction window is closed.", type: "error" });
+      setMessage({ text: "Prediction window is closed", type: "error" });
       return;
     }
-    if (action === "update" && remainingUpdates <= 0) {
-      setMessage({ text: "No updates remaining.", type: "error" });
-      setShowConfirm(false);
-      return;
-    }
+    
     try {
       setSubmitting(true);
       setMessage({ text: "", type: "" });
-      if (action === "create") {
+      
+      if (!existingPrediction) {
         const res = await createPrediction({
           matchId: match._id,
           predictedHomeScore: Number(homeScore),
           predictedAwayScore: Number(awayScore),
         });
-        const pred = res.data;
-        setExistingPrediction(pred);
-        setRemainingUpdates(Math.max(0, 3 - (pred.predictionCount || 1)));
+        setExistingPrediction(res.data);
+        setRemainingUpdates(Math.max(0, 3 - (res.data.predictionCount || 1)));
         setEditing(false);
-        setMessage({ text: "Prediction saved! Good luck.", type: "success" });
+        setMessage({ text: "Prediction saved!", type: "success" });
       } else {
-        const predId = existingPrediction?._id || existingPrediction?.id;
-        if (!predId) return;
-        const res = await updatePrediction(predId, {
+        if (remainingUpdates <= 0) {
+          setMessage({ text: "No updates remaining", type: "error" });
+          return;
+        }
+        const res = await updatePrediction(existingPrediction._id || existingPrediction.id, {
           predictedHomeScore: Number(homeScore),
           predictedAwayScore: Number(awayScore),
         });
-        const updated = res.data;
-        setExistingPrediction(updated);
-        setRemainingUpdates(Math.max(0, 3 - (updated.predictionCount || 1)));
+        setExistingPrediction(res.data);
+        setRemainingUpdates(Math.max(0, 3 - (res.data.predictionCount || 1)));
         setEditing(false);
-        setMessage({
-          text: "Prediction updated successfully.",
-          type: "success",
-        });
+        setMessage({ text: "Prediction updated!", type: "success" });
       }
     } catch (err) {
-      setMessage({ text: err.message || "Submission failed.", type: "error" });
+      setMessage({ text: err.message || "Failed to save", type: "error" });
     } finally {
       setSubmitting(false);
-      setShowConfirm(false);
     }
   };
 
   if (loading) {
     return (
-      <div className="min-h-[calc(100vh-80px)] flex items-center justify-center text-white">
-        <div className="flex flex-col items-center gap-4 text-gray-400">
-          <div className="h-10 w-10 rounded-full border-2 border-white/20 border-t-white/80 animate-spin" />
-          <span className="text-sm tracking-wide">Loading match…</span>
+      <div style={{ minHeight: 'calc(100vh - 200px)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+        <div style={{ textAlign: 'center' }}>
+          <div style={{
+            display: 'inline-block',
+            width: 32,
+            height: 32,
+            border: '3px solid rgba(201,168,76,0.15)',
+            borderTopColor: 'var(--g-gold)',
+            borderRadius: '50%',
+            animation: 'spin 0.8s linear infinite',
+          }} />
+          <style>{`@keyframes spin { to { transform: rotate(360deg); } }`}</style>
         </div>
       </div>
     );
@@ -240,482 +190,569 @@ export default function MatchDetailPage() {
 
   if (!match) {
     return (
-      <div className="min-h-[calc(100vh-80px)] text-white">
-        <div className="rounded-2xl border border-red-500/20 bg-red-500/5 p-10 text-center text-red-300">
-          {message.text || "Match not found."}
-        </div>
+      <div style={{
+        background: 'rgba(139,32,32,0.12)',
+        border: '1px solid rgba(139,32,32,0.28)',
+        borderRadius: '12px',
+        padding: '32px',
+        textAlign: 'center',
+        color: 'var(--g-rust-bright)',
+        fontSize: '13px',
+      }}>
+        {message.text || "Match not found"}
       </div>
     );
   }
 
   const isLocked = !isPredictable();
-  const canEdit = isPredictable() && !existingPrediction;
-  const canUpdate =
-    isPredictable() && existingPrediction && remainingUpdates > 0;
+  const canUpdate = isPredictable() && existingPrediction && remainingUpdates > 0;
 
   return (
-    <div className="space-y-6 font-sans">
-      <section className="relative overflow-hidden rounded-3xl border border-white/8 bg-gradient-to-br from-[#111629] via-[#0e1220] to-[#090c18]">
-        <div className="pointer-events-none absolute -top-32 left-1/2 -translate-x-1/2 h-64 w-96 rounded-full bg-indigo-600/10 blur-3xl" />
+    <div style={{ fontFamily: 'var(--font-body)' }}>
+      {/* Back Button */}
+      <button
+        onClick={() => router.push("/user/matches")}
+        style={{
+          display: 'inline-flex',
+          alignItems: 'center',
+          gap: '8px',
+          marginBottom: '24px',
+          padding: '8px 14px',
+          borderRadius: '8px',
+          background: 'rgba(16,14,4,0.85)',
+          border: '1px solid rgba(201,168,76,0.11)',
+          color: 'var(--g-text)',
+          fontSize: '12px',
+          fontWeight: 500,
+          cursor: 'pointer',
+          transition: 'all 0.2s',
+        }}
+        onMouseEnter={(e) => {
+          e.currentTarget.style.borderColor = 'rgba(201,168,76,0.28)';
+          e.currentTarget.style.color = 'var(--g-cream)';
+        }}
+        onMouseLeave={(e) => {
+          e.currentTarget.style.borderColor = 'rgba(201,168,76,0.11)';
+          e.currentTarget.style.color = 'var(--g-text)';
+        }}
+      >
+        <ArrowLeft size={14} />
+        Back to Matches
+      </button>
 
-        <div className="relative flex flex-col sm:flex-row sm:items-center sm:justify-between px-4 sm:px-6 md:px-8 pt-5 sm:pt-7 pb-0 gap-2">
-          <div className="flex items-center gap-2 text-[10px] sm:text-xs text-gray-400">
-            <span className="font-semibold text-gray-300">
+      {/* Match Card */}
+      <div style={{
+        background: 'rgba(16,14,4,0.85)',
+        border: '1px solid rgba(201,168,76,0.15)',
+        borderRadius: '12px',
+        padding: '24px',
+        marginBottom: '20px',
+      }}>
+        {/* Header */}
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '24px' }}>
+          <div>
+            <p style={{
+              fontFamily: 'var(--font-body)',
+              fontSize: '9px',
+              fontWeight: 700,
+              letterSpacing: '0.2em',
+              textTransform: 'uppercase',
+              color: 'var(--g-text)',
+              marginBottom: '6px',
+            }}>
               {match.group || "World Cup 2026"}
-            </span>
-            {match.venue && (
-              <>
-                <span className="text-gray-600">·</span>
-                <span className="truncate">
-                  {match.venue}
-                  {match.city ? `, ${match.city}` : ""}
-                </span>
-              </>
-            )}
+            </p>
+            <p style={{
+              fontFamily: 'var(--font-body)',
+              fontSize: '11px',
+              color: 'var(--g-muted)',
+            }}>
+              {match.venue}
+            </p>
           </div>
           <StatusBadge status={match.status} />
         </div>
 
-        <div className="relative grid grid-cols-[1fr_auto_1fr] items-center gap-3 sm:gap-4 md:gap-6 px-3 sm:px-6 md:px-10 py-6 sm:py-8 md:py-10">
-          <div className="flex flex-col items-center gap-2 sm:gap-3 text-center">
-            <div className="flex h-14 w-14 sm:h-16 sm:w-16 md:h-20 md:w-20 lg:h-24 lg:w-24 items-center justify-center rounded-xl sm:rounded-2xl bg-white/5 ring-1 ring-white/8 shadow-xl">
+        {/* Teams */}
+        <div style={{
+          display: 'grid',
+          gridTemplateColumns: '1fr auto 1fr',
+          gap: '24px',
+          alignItems: 'center',
+        }}>
+          {/* Home Team */}
+          <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '12px' }}>
+            <div style={{
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              width: 72,
+              height: 72,
+              borderRadius: '12px',
+              background: 'rgba(0,0,0,0.3)',
+              border: '1px solid rgba(201,168,76,0.08)',
+            }}>
               {renderFlag(match.homeTeamFlag)}
             </div>
-            <span className="text-xs sm:text-sm md:text-lg lg:text-xl font-bold tracking-tight line-clamp-2 px-1">
+            <span style={{
+              fontFamily: 'var(--font-body)',
+              fontSize: '14px',
+              fontWeight: 600,
+              color: 'var(--g-cream)',
+              textAlign: 'center',
+            }}>
               {match.homeTeam}
             </span>
-            <span className="text-[9px] sm:text-[10px] md:text-xs text-gray-500 font-medium">HOME</span>
+            <span style={{
+              fontFamily: 'var(--font-body)',
+              fontSize: '9px',
+              fontWeight: 700,
+              letterSpacing: '0.15em',
+              color: 'var(--g-muted)',
+            }}>
+              HOME
+            </span>
           </div>
 
-          <div className="flex flex-col items-center gap-2 sm:gap-3 min-w-[70px] sm:min-w-[90px] md:min-w-[110px] lg:min-w-[130px]">
-            {match.status === "Finished" || match.homeScore != null ? (
-              <div className="flex items-center gap-1 sm:gap-1.5 md:gap-2 text-2xl sm:text-3xl md:text-4xl lg:text-5xl font-black tabular-nums">
-                <span>{match.homeScore ?? "-"}</span>
-                <span className="text-gray-600 text-xl sm:text-2xl md:text-3xl">:</span>
-                <span>{match.awayScore ?? "-"}</span>
+          {/* VS / Score */}
+          <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '8px', minWidth: 100 }}>
+            {match.status === "Finished" ? (
+              <div style={{
+                display: 'flex',
+                alignItems: 'center',
+                gap: '12px',
+                fontFamily: 'var(--font-display)',
+                fontSize: '36px',
+                fontWeight: 900,
+                color: 'var(--g-cream)',
+              }}>
+                <span>{match.homeScore ?? 0}</span>
+                <span style={{ color: 'var(--g-muted)', fontSize: '24px' }}>:</span>
+                <span>{match.awayScore ?? 0}</span>
               </div>
             ) : (
-              <div className="flex flex-col items-center gap-1">
-                <span className="text-xl sm:text-2xl md:text-3xl font-bold text-gray-300">VS</span>
-              </div>
+              <span style={{
+                fontFamily: 'var(--font-display)',
+                fontSize: '24px',
+                fontWeight: 700,
+                color: 'var(--g-text)',
+              }}>
+                VS
+              </span>
             )}
-            <div className="text-[9px] sm:text-[10px] md:text-xs text-gray-400 text-center leading-relaxed">
-              {new Date(match.matchDate).toLocaleDateString(undefined, {
-                weekday: "short",
-                day: "numeric",
-                month: "short",
+            <p style={{
+              fontFamily: 'var(--font-body)',
+              fontSize: '11px',
+              color: 'var(--g-muted)',
+              textAlign: 'center',
+            }}>
+              {new Date(match.matchDate).toLocaleDateString('en-US', {
+                weekday: 'short',
+                month: 'short',
+                day: 'numeric',
               })}
               <br />
-              <span className="font-semibold text-gray-300">
-                {new Date(match.matchDate).toLocaleTimeString(undefined, {
-                  hour: "2-digit",
-                  minute: "2-digit",
+              <span style={{ color: 'var(--g-text)', fontWeight: 600 }}>
+                {new Date(match.matchDate).toLocaleTimeString('en-US', {
+                  hour: '2-digit',
+                  minute: '2-digit',
                 })}
               </span>
-            </div>
+            </p>
           </div>
 
-          <div className="flex flex-col items-center gap-2 sm:gap-3 text-center">
-            <div className="flex h-14 w-14 sm:h-16 sm:w-16 md:h-20 md:w-20 lg:h-24 lg:w-24 items-center justify-center rounded-xl sm:rounded-2xl bg-white/5 ring-1 ring-white/8 shadow-xl">
+          {/* Away Team */}
+          <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '12px' }}>
+            <div style={{
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              width: 72,
+              height: 72,
+              borderRadius: '12px',
+              background: 'rgba(0,0,0,0.3)',
+              border: '1px solid rgba(201,168,76,0.08)',
+            }}>
               {renderFlag(match.awayTeamFlag)}
             </div>
-            <span className="text-xs sm:text-sm md:text-lg lg:text-xl font-bold tracking-tight line-clamp-2 px-1">
+            <span style={{
+              fontFamily: 'var(--font-body)',
+              fontSize: '14px',
+              fontWeight: 600,
+              color: 'var(--g-cream)',
+              textAlign: 'center',
+            }}>
               {match.awayTeam}
             </span>
-            <span className="text-[9px] sm:text-[10px] md:text-xs text-gray-500 font-medium">AWAY</span>
+            <span style={{
+              fontFamily: 'var(--font-body)',
+              fontSize: '9px',
+              fontWeight: 700,
+              letterSpacing: '0.15em',
+              color: 'var(--g-muted)',
+            }}>
+              AWAY
+            </span>
           </div>
         </div>
-      </section>
+      </div>
 
-      <section className="grid grid-cols-1 lg:grid-cols-[1fr_340px] gap-4 sm:gap-6">
-        <div className="rounded-2xl border border-white/8 bg-[#111629] p-4 sm:p-6 space-y-4 sm:space-y-5">
-          <div className="flex items-center justify-between flex-wrap gap-2">
-            <h2 className="text-sm sm:text-base font-bold tracking-wide text-white">
-              {existingPrediction && !editing
-                ? "Your Prediction"
-                : "Make Your Prediction"}
+      {/* Grid Layout */}
+      <div style={{ display: 'grid', gridTemplateColumns: '1fr 300px', gap: '20px' }}>
+        {/* Prediction Form */}
+        <div style={{
+          background: 'rgba(16,14,4,0.85)',
+          border: '1px solid rgba(201,168,76,0.11)',
+          borderRadius: '12px',
+          padding: '20px',
+        }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '20px' }}>
+            <Target size={16} style={{ color: 'var(--g-gold)' }} />
+            <h2 style={{
+              fontFamily: 'var(--font-body)',
+              fontSize: '13px',
+              fontWeight: 700,
+              color: 'var(--g-cream)',
+            }}>
+              {existingPrediction && !editing ? "Your Prediction" : "Make Prediction"}
             </h2>
-            {existingPrediction && !editing && (
-              <div className="flex items-center gap-2 text-xs text-gray-400">
-                <span className="h-1.5 w-1.5 rounded-full bg-emerald-400 inline-block" />
-                Submitted
-              </div>
-            )}
           </div>
 
           {existingPrediction && !editing ? (
-            <div className="space-y-4">
-              <div className="flex items-center gap-3">
-                <div className="text-xs text-gray-500 uppercase tracking-widest w-28">
-                  Outcome
-                </div>
-                <div className="flex items-center gap-2 rounded-xl bg-indigo-600/15 border border-indigo-500/30 px-4 py-2.5 text-sm font-bold text-indigo-300">
-                  {selectedOutcome === "home" && `${match.homeTeam} Win`}
-                  {selectedOutcome === "draw" && "Draw"}
-                  {selectedOutcome === "away" && `${match.awayTeam} Win`}
-                </div>
-              </div>
-
-              <div className="flex items-center gap-3">
-                <div className="text-xs text-gray-500 uppercase tracking-widest w-28">
-                  Exact Score
-                </div>
-                <div className="flex items-center gap-3 rounded-xl bg-white/5 border border-white/8 px-5 py-3">
-                  <span className="text-2xl font-black tabular-nums">
-                    {existingPrediction.predictedHomeScore ?? 0}
-                  </span>
-                  <span className="text-gray-500 text-lg">–</span>
-                  <span className="text-2xl font-black tabular-nums">
-                    {existingPrediction.predictedAwayScore ?? 0}
-                  </span>
-                </div>
-              </div>
-
-              <div className="rounded-xl bg-white/3 border border-white/5 p-4 flex gap-6 text-xs text-gray-400 mt-2">
-                <div>
-                  <div className="text-white font-semibold text-base mb-0.5">
-                    2 pts
-                  </div>
-                  Correct Outcome
-                </div>
-                <div className="w-px bg-white/8" />
-                <div>
-                  <div className="text-amber-300 font-semibold text-base mb-0.5">
-                    10 pts
-                  </div>
-                  Exact Score
-                </div>
+            <div style={{ marginBottom: '20px' }}>
+              <div style={{
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                gap: '16px',
+                padding: '20px',
+                borderRadius: '10px',
+                background: 'rgba(201,168,76,0.06)',
+                border: '1px solid rgba(201,168,76,0.15)',
+              }}>
+                <span style={{
+                  fontFamily: 'var(--font-display)',
+                  fontSize: '32px',
+                  fontWeight: 900,
+                  color: 'var(--g-cream)',
+                }}>
+                  {homeScore}
+                </span>
+                <span style={{
+                  fontFamily: 'var(--font-display)',
+                  fontSize: '24px',
+                  color: 'var(--g-muted)',
+                }}>
+                  –
+                </span>
+                <span style={{
+                  fontFamily: 'var(--font-display)',
+                  fontSize: '32px',
+                  fontWeight: 900,
+                  color: 'var(--g-cream)',
+                }}>
+                  {awayScore}
+                </span>
               </div>
             </div>
           ) : (
-            <div className="space-y-6">
-              <div>
-                <div className="text-xs text-gray-500 uppercase tracking-widest mb-3">
-                  Match Outcome
-                </div>
-                <div className="grid grid-cols-3 gap-2 sm:gap-3">
-                  {OUTCOME_OPTIONS.map(({ key, label, sublabel }) => {
-                    const active = selectedOutcome === key;
-                    return (
-                      <button
-                        key={key}
-                        onClick={() => handleOutcomeSelect(key)}
-                        disabled={isLocked || submitting}
-                        className={`
-                          group relative flex flex-col items-center gap-1 sm:gap-1.5 rounded-xl border px-2 sm:px-3 py-3 sm:py-4
-                          transition-all duration-150 select-none
-                          ${
-                            active
-                              ? "border-indigo-400/70 bg-indigo-600/20 shadow-[0_0_20px_rgba(99,102,241,0.15)]"
-                              : "border-white/8 bg-white/3 hover:border-white/20 hover:bg-white/6"
-                          }
-                          disabled:opacity-40 disabled:cursor-not-allowed
-                        `}
-                      >
-                        <span
-                          className={`text-xl sm:text-2xl font-black tabular-nums transition-colors ${active ? "text-indigo-300" : "text-gray-300"}`}
-                        >
-                          {label}
-                        </span>
-                        <span
-                          className={`text-[10px] sm:text-[11px] font-medium transition-colors text-center ${active ? "text-indigo-400" : "text-gray-500"}`}
-                        >
-                          {sublabel}
-                        </span>
-                        {active && (
-                          <span className="absolute top-1.5 sm:top-2 right-1.5 sm:right-2 h-1.5 w-1.5 sm:h-2 sm:w-2 rounded-full bg-indigo-400 shadow-[0_0_6px_rgba(99,102,241,0.8)]" />
-                        )}
-                      </button>
-                    );
-                  })}
-                </div>
-              </div>
-
-              <div>
-                <div className="text-xs text-gray-500 uppercase tracking-widest mb-3">
-                  Exact Score Prediction
-                </div>
-                <div className="flex items-center gap-3 sm:gap-4 rounded-xl bg-white/3 border border-white/8 p-4 sm:p-5">
-                  <div className="flex-1 flex flex-col items-center gap-2">
-                    <span className="text-[10px] sm:text-xs text-gray-400 font-medium truncate max-w-full text-center">
-                      {match.homeTeam}
+            <div style={{ marginBottom: '20px' }}>
+              <div style={{
+                display: 'flex',
+                alignItems: 'center',
+                gap: '16px',
+                padding: '16px',
+                borderRadius: '10px',
+                background: 'rgba(0,0,0,0.3)',
+                border: '1px solid rgba(201,168,76,0.08)',
+              }}>
+                {/* Home Score */}
+                <div style={{ flex: 1, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '10px' }}>
+                  <span style={{
+                    fontFamily: 'var(--font-body)',
+                    fontSize: '10px',
+                    color: 'var(--g-muted)',
+                  }}>
+                    {match.homeTeam}
+                  </span>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                    <button
+                      onClick={() => setHomeScore(Math.max(0, homeScore - 1))}
+                      disabled={isLocked || submitting || homeScore <= 0}
+                      style={{
+                        width: 28,
+                        height: 28,
+                        borderRadius: '6px',
+                        background: 'rgba(201,168,76,0.08)',
+                        border: '1px solid rgba(201,168,76,0.15)',
+                        color: 'var(--g-cream)',
+                        fontSize: '16px',
+                        fontWeight: 700,
+                        cursor: 'pointer',
+                        opacity: (isLocked || submitting || homeScore <= 0) ? 0.3 : 1,
+                      }}
+                    >
+                      −
+                    </button>
+                    <span style={{
+                      fontFamily: 'var(--font-display)',
+                      fontSize: '28px',
+                      fontWeight: 900,
+                      color: 'var(--g-cream)',
+                      width: 40,
+                      textAlign: 'center',
+                    }}>
+                      {homeScore}
                     </span>
-                    <div className="flex items-center gap-1.5 sm:gap-2">
-                      <button
-                        onClick={() => handleScoreChange("home", homeScore - 1)}
-                        disabled={homeScore <= 0 || isLocked || submitting}
-                        className="h-7 w-7 sm:h-8 sm:w-8 rounded-lg bg-white/5 border border-white/10 text-gray-300 hover:bg-white/10 disabled:opacity-30 font-bold text-base sm:text-lg leading-none transition-colors"
-                      >
-                        −
-                      </button>
-                      <span className="w-8 sm:w-10 text-center text-2xl sm:text-3xl font-black tabular-nums">
-                        {homeScore}
-                      </span>
-                      <button
-                        onClick={() => handleScoreChange("home", homeScore + 1)}
-                        disabled={isLocked || submitting}
-                        className="h-7 w-7 sm:h-8 sm:w-8 rounded-lg bg-white/5 border border-white/10 text-gray-300 hover:bg-white/10 disabled:opacity-30 font-bold text-base sm:text-lg leading-none transition-colors"
-                      >
-                        +
-                      </button>
-                    </div>
-                  </div>
-
-                  <div className="text-xl sm:text-2xl font-black text-gray-600">–</div>
-
-                  <div className="flex-1 flex flex-col items-center gap-2">
-                    <span className="text-[10px] sm:text-xs text-gray-400 font-medium truncate max-w-full text-center">
-                      {match.awayTeam}
-                    </span>
-                    <div className="flex items-center gap-1.5 sm:gap-2">
-                      <button
-                        onClick={() => handleScoreChange("away", awayScore - 1)}
-                        disabled={awayScore <= 0 || isLocked || submitting}
-                        className="h-7 w-7 sm:h-8 sm:w-8 rounded-lg bg-white/5 border border-white/10 text-gray-300 hover:bg-white/10 disabled:opacity-30 font-bold text-base sm:text-lg leading-none transition-colors"
-                      >
-                        −
-                      </button>
-                      <span className="w-8 sm:w-10 text-center text-2xl sm:text-3xl font-black tabular-nums">
-                        {awayScore}
-                      </span>
-                      <button
-                        onClick={() => handleScoreChange("away", awayScore + 1)}
-                        disabled={isLocked || submitting}
-                        className="h-7 w-7 sm:h-8 sm:w-8 rounded-lg bg-white/5 border border-white/10 text-gray-300 hover:bg-white/10 disabled:opacity-30 font-bold text-base sm:text-lg leading-none transition-colors"
-                      >
-                        +
-                      </button>
-                    </div>
+                    <button
+                      onClick={() => setHomeScore(homeScore + 1)}
+                      disabled={isLocked || submitting}
+                      style={{
+                        width: 28,
+                        height: 28,
+                        borderRadius: '6px',
+                        background: 'rgba(201,168,76,0.08)',
+                        border: '1px solid rgba(201,168,76,0.15)',
+                        color: 'var(--g-cream)',
+                        fontSize: '16px',
+                        fontWeight: 700,
+                        cursor: 'pointer',
+                        opacity: (isLocked || submitting) ? 0.3 : 1,
+                      }}
+                    >
+                      +
+                    </button>
                   </div>
                 </div>
-              </div>
 
-              <div className="flex gap-3 pt-1">
-                {editing && existingPrediction && (
-                  <button
-                    onClick={() => {
-                      setEditing(false);
-                      setMessage({ text: "", type: "" });
-                    }}
-                    className="flex-1 rounded-xl border border-white/10 bg-white/3 px-4 py-3 text-sm font-semibold text-gray-300 hover:bg-white/8 transition-colors"
-                  >
-                    Cancel
-                  </button>
-                )}
-                <button
-                  disabled={isLocked || submitting || selectedOutcome === null}
-                  onClick={() => {
-                    setConfirmAction(existingPrediction ? "update" : "create");
-                    setShowConfirm(true);
-                  }}
-                  className={`
-                    flex-1 rounded-xl px-4 py-3 text-sm font-bold tracking-wide transition-all duration-150
-                    disabled:opacity-40 disabled:cursor-not-allowed
-                    ${
-                      existingPrediction
-                        ? "bg-amber-500 hover:bg-amber-400 text-black shadow-[0_4px_24px_rgba(245,158,11,0.25)]"
-                        : "bg-indigo-600 hover:bg-indigo-500 text-white shadow-[0_4px_24px_rgba(99,102,241,0.3)]"
-                    }
-                  `}
-                >
-                  {submitting
-                    ? "Saving…"
-                    : existingPrediction
-                      ? "Save Update"
-                      : "Save Prediction"}
-                </button>
+                <span style={{
+                  fontFamily: 'var(--font-display)',
+                  fontSize: '20px',
+                  color: 'var(--g-muted)',
+                }}>
+                  –
+                </span>
+
+                {/* Away Score */}
+                <div style={{ flex: 1, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '10px' }}>
+                  <span style={{
+                    fontFamily: 'var(--font-body)',
+                    fontSize: '10px',
+                    color: 'var(--g-muted)',
+                  }}>
+                    {match.awayTeam}
+                  </span>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                    <button
+                      onClick={() => setAwayScore(Math.max(0, awayScore - 1))}
+                      disabled={isLocked || submitting || awayScore <= 0}
+                      style={{
+                        width: 28,
+                        height: 28,
+                        borderRadius: '6px',
+                        background: 'rgba(201,168,76,0.08)',
+                        border: '1px solid rgba(201,168,76,0.15)',
+                        color: 'var(--g-cream)',
+                        fontSize: '16px',
+                        fontWeight: 700,
+                        cursor: 'pointer',
+                        opacity: (isLocked || submitting || awayScore <= 0) ? 0.3 : 1,
+                      }}
+                    >
+                      −
+                    </button>
+                    <span style={{
+                      fontFamily: 'var(--font-display)',
+                      fontSize: '28px',
+                      fontWeight: 900,
+                      color: 'var(--g-cream)',
+                      width: 40,
+                      textAlign: 'center',
+                    }}>
+                      {awayScore}
+                    </span>
+                    <button
+                      onClick={() => setAwayScore(awayScore + 1)}
+                      disabled={isLocked || submitting}
+                      style={{
+                        width: 28,
+                        height: 28,
+                        borderRadius: '6px',
+                        background: 'rgba(201,168,76,0.08)',
+                        border: '1px solid rgba(201,168,76,0.15)',
+                        color: 'var(--g-cream)',
+                        fontSize: '16px',
+                        fontWeight: 700,
+                        cursor: 'pointer',
+                        opacity: (isLocked || submitting) ? 0.3 : 1,
+                      }}
+                    >
+                      +
+                    </button>
+                  </div>
+                </div>
               </div>
             </div>
           )}
 
-          {message.text && (
-            <div
-              className={`rounded-xl px-4 py-3 text-sm font-medium ${
-                message.type === "error"
-                  ? "bg-red-500/10 border border-red-500/20 text-red-300"
-                  : "bg-emerald-500/10 border border-emerald-500/20 text-emerald-300"
-              }`}
+          {/* Action Buttons */}
+          <div style={{ display: 'flex', gap: '12px' }}>
+            {editing && existingPrediction && (
+              <button
+                onClick={() => setEditing(false)}
+                style={{
+                  flex: 1,
+                  padding: '12px',
+                  borderRadius: '8px',
+                  background: 'rgba(0,0,0,0.3)',
+                  border: '1px solid rgba(201,168,76,0.11)',
+                  color: 'var(--g-text)',
+                  fontSize: '12px',
+                  fontWeight: 600,
+                  cursor: 'pointer',
+                }}
+              >
+                Cancel
+              </button>
+            )}
+            <button
+              onClick={handleSubmit}
+              disabled={isLocked || submitting}
+              style={{
+                flex: 1,
+                padding: '12px',
+                borderRadius: '8px',
+                background: isLocked || submitting ? 'rgba(74,69,53,0.5)' : 'var(--g-gold)',
+                border: `1px solid ${isLocked || submitting ? 'rgba(201,168,76,0.15)' : 'var(--g-gold)'}`,
+                color: isLocked || submitting ? 'rgba(168,159,133,0.6)' : 'var(--g-black)',
+                fontSize: '12px',
+                fontWeight: 700,
+                cursor: isLocked || submitting ? 'not-allowed' : 'pointer',
+                boxShadow: isLocked || submitting ? 'none' : '0 4px 16px rgba(201,168,76,0.3)',
+              }}
             >
+              {submitting ? "Saving..." : existingPrediction ? "Save Update" : "Save Prediction"}
+            </button>
+          </div>
+
+          {/* Message */}
+          {message.text && (
+            <div style={{
+              marginTop: '16px',
+              padding: '12px',
+              borderRadius: '8px',
+              background: message.type === "error" ? 'rgba(139,32,32,0.12)' : 'rgba(201,168,76,0.12)',
+              border: `1px solid ${message.type === "error" ? 'rgba(139,32,32,0.28)' : 'rgba(201,168,76,0.28)'}`,
+              color: message.type === "error" ? 'var(--g-rust-bright)' : 'var(--g-gold)',
+              fontSize: '12px',
+            }}>
               {message.text}
             </div>
           )}
         </div>
 
-        <div className="space-y-3 sm:space-y-4">
-          <div className="rounded-2xl border border-white/8 bg-[#111629] p-4 sm:p-5 space-y-3 sm:space-y-4">
-            <h3 className="text-xs font-bold uppercase tracking-widest text-gray-400">
-              Scoring Rules
-            </h3>
-            <div className="space-y-2 sm:space-y-3">
-              <div className="flex items-center justify-between gap-2">
-                <span className="text-xs sm:text-sm text-gray-300">Correct Outcome</span>
-                <span className="text-xs sm:text-sm font-bold text-white bg-white/8 rounded-lg px-2.5 sm:px-3 py-1">
+        {/* Sidebar */}
+        <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
+          {/* Scoring Rules */}
+          <div style={{
+            background: 'rgba(16,14,4,0.85)',
+            border: '1px solid rgba(201,168,76,0.11)',
+            borderRadius: '12px',
+            padding: '16px',
+          }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '12px' }}>
+              <Trophy size={14} style={{ color: 'var(--g-gold)' }} />
+              <h3 style={{
+                fontFamily: 'var(--font-body)',
+                fontSize: '10px',
+                fontWeight: 700,
+                letterSpacing: '0.15em',
+                textTransform: 'uppercase',
+                color: 'var(--g-text)',
+              }}>
+                Scoring
+              </h3>
+            </div>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                <span style={{ fontSize: '11px', color: 'var(--g-text)' }}>Correct Outcome</span>
+                <span style={{
+                  fontSize: '11px',
+                  fontWeight: 700,
+                  color: 'var(--g-cream)',
+                  background: 'rgba(201,168,76,0.1)',
+                  padding: '4px 10px',
+                  borderRadius: '6px',
+                }}>
                   2 pts
                 </span>
               </div>
-              <div className="h-px bg-white/5" />
-              <div className="flex items-center justify-between gap-2">
-                <span className="text-xs sm:text-sm text-gray-300">Exact Score</span>
-                <span className="text-xs sm:text-sm font-bold text-amber-300 bg-amber-500/10 rounded-lg px-2.5 sm:px-3 py-1">
+              <div style={{ height: 1, background: 'rgba(201,168,76,0.08)' }} />
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                <span style={{ fontSize: '11px', color: 'var(--g-text)' }}>Exact Score</span>
+                <span style={{
+                  fontSize: '11px',
+                  fontWeight: 700,
+                  color: 'var(--g-gold)',
+                  background: 'rgba(201,168,76,0.15)',
+                  padding: '4px 10px',
+                  borderRadius: '6px',
+                }}>
                   10 pts
                 </span>
               </div>
             </div>
           </div>
 
-          <div className="rounded-2xl border border-white/8 bg-[#111629] p-4 sm:p-5 space-y-3 sm:space-y-4">
-            <h3 className="text-xs font-bold uppercase tracking-widest text-gray-400">
-              Prediction Attempts
-            </h3>
-            <div className="space-y-2 sm:space-y-2.5">
-              {[0, 1, 2].map((i) => {
-                const used = 3 - remainingUpdates;
-                const isUsed = i < used;
-                const isCurrent =
-                  i === used - 1 && existingPrediction && !editing;
-                return (
-                  <div
-                    key={i}
-                    className={`flex items-center gap-2 sm:gap-3 rounded-xl border px-3 sm:px-4 py-2.5 sm:py-3 transition-colors ${
-                      isCurrent
-                        ? "border-indigo-500/40 bg-indigo-600/10"
-                        : isUsed
-                          ? "border-white/5 bg-white/3"
-                          : "border-white/5 bg-transparent"
-                    }`}
-                  >
-                    <div
-                      className={`h-5 w-5 sm:h-6 sm:w-6 rounded-full flex items-center justify-center text-[10px] sm:text-xs font-bold flex-shrink-0 ${
-                        isCurrent
-                          ? "bg-indigo-500 text-white"
-                          : isUsed
-                            ? "bg-white/15 text-gray-400"
-                            : "bg-white/5 border border-dashed border-white/15 text-gray-600"
-                      }`}
-                    >
-                      {isUsed ? "✓" : i + 1}
-                    </div>
-                    <span
-                      className={`text-xs sm:text-sm ${isCurrent ? "text-indigo-300 font-semibold" : isUsed ? "text-gray-400" : "text-gray-600"}`}
-                    >
-                      {i === 0 ? "Initial prediction" : `Update ${i}`}
-                    </span>
-                    {isCurrent && (
-                      <span className="ml-auto text-[9px] sm:text-[10px] text-indigo-400 font-bold tracking-wide">
-                        ACTIVE
-                      </span>
-                    )}
-                  </div>
-                );
-              })}
-            </div>
-
-            {existingPrediction && !editing && (
-              <button
-                disabled={!canUpdate}
-                onClick={() => setEditing(true)}
-                className={`w-full rounded-xl px-3 sm:px-4 py-2.5 sm:py-3 text-xs sm:text-sm font-bold tracking-wide transition-all duration-150 ${
-                  canUpdate
-                    ? "bg-white/8 border border-white/15 text-white hover:bg-white/12"
-                    : "bg-white/3 border border-white/5 text-gray-600 cursor-not-allowed"
-                }`}
-              >
-                {remainingUpdates > 0
-                  ? `Update Prediction · ${remainingUpdates} left`
-                  : "No updates remaining"}
-              </button>
-            )}
-          </div>
-
-          <button
-            onClick={() => router.push("/user/matches")}
-            className="w-full rounded-xl border border-white/8 bg-white/3 px-3 sm:px-4 py-2.5 sm:py-3 text-xs sm:text-sm font-medium text-gray-400 hover:text-white hover:bg-white/6 transition-colors flex items-center justify-center gap-2"
-          >
-            <svg
-              className="h-3.5 w-3.5 sm:h-4 sm:w-4"
-              fill="none"
-              viewBox="0 0 24 24"
-              stroke="currentColor"
-              strokeWidth={2}
-            >
-              <path
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                d="M10 19l-7-7m0 0l7-7m-7 7h18"
-              />
-            </svg>
-            Back to Matches
-          </button>
-        </div>
-      </section>
-
-      {showConfirm && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 backdrop-blur-sm px-4">
-          <div className="relative w-full max-w-sm rounded-2xl border border-white/10 bg-[#111629] p-5 sm:p-7 shadow-2xl">
-            <div className="mb-5 sm:mb-6">
-              <div className="text-[10px] sm:text-xs text-gray-500 uppercase tracking-widest mb-1">
-                {confirmAction === "create"
-                  ? "Submit Prediction"
-                  : "Update Prediction"}
-              </div>
-              <h2 className="text-lg sm:text-xl font-bold">Confirm your pick</h2>
-            </div>
-
-            <div className="space-y-2.5 sm:space-y-3 mb-5 sm:mb-6">
-              <div className="rounded-xl bg-white/4 border border-white/6 p-3 sm:p-4 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2 sm:gap-0">
-                <span className="text-[10px] sm:text-xs text-gray-500 uppercase tracking-wider">
-                  Outcome
-                </span>
-                <span className="text-sm font-bold text-white">
-                  {selectedOutcome === "home" && `${match.homeTeam} Win`}
-                  {selectedOutcome === "draw" && "Draw"}
-                  {selectedOutcome === "away" && `${match.awayTeam} Win`}
-                </span>
-              </div>
-
-              <div className="rounded-xl bg-white/4 border border-white/6 p-3 sm:p-4 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2 sm:gap-0">
-                <span className="text-[10px] sm:text-xs text-gray-500 uppercase tracking-wider">
-                  Score
-                </span>
-                <span className="text-lg sm:text-xl font-black tabular-nums">
-                  {homeScore} – {awayScore}
-                </span>
-              </div>
-
-              {confirmAction === "update" && (
-                <div className="rounded-xl bg-amber-500/8 border border-amber-500/20 p-3 sm:p-4 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2 sm:gap-0">
-                  <span className="text-[10px] sm:text-xs text-gray-400 uppercase tracking-wider">
-                    Updates after this
-                  </span>
-                  <span className="text-sm font-bold text-amber-300">
-                    {remainingUpdates - 1} remaining
-                  </span>
-                </div>
+          {/* Updates */}
+          {existingPrediction && (
+            <div style={{
+              background: 'rgba(16,14,4,0.85)',
+              border: '1px solid rgba(201,168,76,0.11)',
+              borderRadius: '12px',
+              padding: '16px',
+            }}>
+              <h3 style={{
+                fontFamily: 'var(--font-body)',
+                fontSize: '10px',
+                fontWeight: 700,
+                letterSpacing: '0.15em',
+                textTransform: 'uppercase',
+                color: 'var(--g-text)',
+                marginBottom: '12px',
+              }}>
+                Updates
+              </h3>
+              <p style={{
+                fontSize: '11px',
+                color: 'var(--g-muted)',
+                marginBottom: '12px',
+              }}>
+                {remainingUpdates} of 3 remaining
+              </p>
+              {!editing && (
+                <button
+                  onClick={() => setEditing(true)}
+                  disabled={!canUpdate}
+                  style={{
+                    width: '100%',
+                    padding: '10px',
+                    borderRadius: '8px',
+                    background: canUpdate ? 'rgba(201,168,76,0.08)' : 'rgba(0,0,0,0.3)',
+                    border: `1px solid ${canUpdate ? 'rgba(201,168,76,0.15)' : 'rgba(201,168,76,0.06)'}`,
+                    color: canUpdate ? 'var(--g-cream)' : 'var(--g-muted)',
+                    fontSize: '11px',
+                    fontWeight: 600,
+                    cursor: canUpdate ? 'pointer' : 'not-allowed',
+                  }}
+                >
+                  {canUpdate ? "Edit Prediction" : "No updates left"}
+                </button>
               )}
             </div>
-
-            <div className="flex gap-2.5 sm:gap-3">
-              <button
-                onClick={() => setShowConfirm(false)}
-                className="flex-1 rounded-xl border border-white/10 bg-white/3 px-3 sm:px-4 py-2.5 sm:py-3 text-xs sm:text-sm font-semibold text-gray-300 hover:bg-white/8 transition-colors"
-              >
-                Cancel
-              </button>
-              <button
-                onClick={() => submitPrediction(confirmAction)}
-                disabled={submitting}
-                className={`flex-1 rounded-xl px-3 sm:px-4 py-2.5 sm:py-3 text-xs sm:text-sm font-bold transition-all disabled:opacity-40 ${
-                  confirmAction === "update"
-                    ? "bg-amber-500 hover:bg-amber-400 text-black"
-                    : "bg-indigo-600 hover:bg-indigo-500 text-white"
-                }`}
-              >
-                {submitting ? "Saving…" : "Confirm"}
-              </button>
-            </div>
-          </div>
+          )}
         </div>
-      )}
+      </div>
     </div>
   );
 }
