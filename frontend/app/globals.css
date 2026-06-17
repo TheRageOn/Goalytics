@@ -1,45 +1,268 @@
+@import url('https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@300;400;500&display=swap');
 @import "tailwindcss";
 
+/* ═══════════════════════════════════════════════════════
+   DESIGN TOKENS — ENHANCED GOALYTICS PALETTE
+   ═══════════════════════════════════════════════════════ */
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  /* Core blacks */
+  --g-black:     #080806;    /* Base black (deepest) */
+  --g-dark:      #0F0E0A;    /* Dark mid */
+  --g-mid:       #1A1800;    /* Warm dark (KEY: replaces flat sections) */
+  
+  /* Gold system */
+  --g-gold:      #C9A84C;    /* Primary gold (brighter) */
+  --g-gold-dim:  #8A6F2E;    /* Dimmed gold */
+  
+  /* Alert colors */
+  --g-rust:      #8B2020;    /* Live/danger */
+  --g-rust-bright: #C0392B;  /* Bright rust */
+  
+  /* Neutrals */
+  --g-cream:     #E8DFC8;    /* Cream text */
+  --g-muted:     #4A4535;    /* Muted text */
+  --g-text:      #A89F85;    /* Body text */
+  
+  /* Legacy aliases (for compatibility) */
+  --bg:        var(--g-black);
+  --tungsten:  var(--g-gold);
+  --chalk:     var(--g-cream);
+  --grass:     #1A2E1A;
+  --concrete:  var(--g-dark);
+  --iron:      var(--g-mid);
+  --muted:     var(--g-muted);
+  --live:      var(--g-rust);
+
+  --font-display: 'Bebas Neue', var(--font-bebas), sans-serif;
+  --font-body:    'Inter', var(--font-inter), sans-serif;
 }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
+/* ═══════════════════════════════════════════════════════
+   RESET & BASE
+   ═══════════════════════════════════════════════════════ */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+html {
+  scroll-behavior: smooth;
+  cursor: default;
+  background: #0A0906;
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background: transparent;
+  color: var(--chalk);
+  font-family: var(--font-body);
+  font-weight: 400;
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
 }
 
-/* Override browser autofill styles to maintain dark theme across all pages */
-input:-webkit-autofill,
-input:-webkit-autofill:hover,
-input:-webkit-autofill:focus,
-input:-webkit-autofill:active,
-select:-webkit-autofill,
-select:-webkit-autofill:hover,
-select:-webkit-autofill:focus,
-select:-webkit-autofill:active,
-textarea:-webkit-autofill,
-textarea:-webkit-autofill:hover,
-textarea:-webkit-autofill:focus,
-textarea:-webkit-autofill:active {
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: #ffffff;
-  transition: background-color 5000s ease-in-out 0s;
-  box-shadow: inset 0 0 20px 20px rgba(255, 255, 255, 0.04);
+/* ═══════════════════════════════════════════════════════
+   SCROLLBAR
+   ═══════════════════════════════════════════════════════ */
+::-webkit-scrollbar { width: 5px; }
+::-webkit-scrollbar-track { background: var(--bg); }
+::-webkit-scrollbar-thumb { background: var(--iron); border-radius: 0; }
+
+/* ═══════════════════════════════════════════════════════
+   HERO ENTRANCE ANIMATIONS
+   ═══════════════════════════════════════════════════════ */
+.heroLine {
+  opacity: 0;
+  transform: translateY(0);
+  transition: opacity 0.6s ease-out;
+}
+.heroLine.visible {
+  opacity: 1;
+}
+
+.heroOutline {
+  opacity: 0;
+  transition: opacity 0.8s ease-out 0.4s;
+}
+.heroOutline.visible {
+  opacity: 1;
+}
+
+.heroSub {
+  opacity: 0;
+  transition: opacity 0.5s ease-out 0.9s;
+}
+.heroSub.visible {
+  opacity: 1;
+}
+
+/* ═══════════════════════════════════════════════════════
+   LIVE BADGE PULSE — ENHANCED
+   ═══════════════════════════════════════════════════════ */
+@keyframes pulse {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.8; transform: scale(1.05); }
+}
+
+@keyframes pulse-dot {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.4; transform: scale(0.7); }
+}
+
+.liveBadge {
+  animation: pulse 2.5s ease-in-out infinite;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.liveDot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: white;
+  animation: pulse-dot 1s ease-in-out infinite;
+}
+
+/* Glow accent for premium cards */
+@keyframes glow-sweep {
+  0% { opacity: 0.3; }
+  50% { opacity: 1; }
+  100% { opacity: 0.3; }
+}
+
+.glowLine {
+  height: 2px;
+  background: linear-gradient(90deg, transparent, var(--g-gold), transparent);
+  border-radius: 2px;
+  animation: glow-sweep 2s ease infinite;
+}
+
+/* ═══════════════════════════════════════════════════════
+   COUNTRY TICKER
+   ═══════════════════════════════════════════════════════ */
+@keyframes ticker {
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
+}
+.tickerTrack {
+  display: flex;
+  animation: ticker 35s linear infinite;
+  width: max-content;
+}
+.tickerWrap {
+  overflow: hidden;
+  mask-image: linear-gradient(to right, transparent 0%, black 8%, black 92%, transparent 100%);
+  -webkit-mask-image: linear-gradient(to right, transparent 0%, black 8%, black 92%, transparent 100%);
+}
+
+/* ═══════════════════════════════════════════════════════
+   LEADERBOARD STAGGER + HOVER — ENHANCED
+   ═══════════════════════════════════════════════════════ */
+.leaderRow {
+  opacity: 0;
+  transform: translateX(-16px);
+  transition: opacity 0.4s ease, transform 0.3s ease, background 0.3s ease;
+  background: transparent;
+}
+.leaderRow.visible {
+  opacity: 1;
+  transform: translateX(0);
+}
+.leaderRow:hover {
+  background: rgba(201, 168, 76, 0.05);
+}
+
+/* Count-up animation for stats */
+@keyframes count-in {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Bar grow animation */
+@keyframes grow-bar {
+  from {
+    width: 0;
+  }
+  to {
+    width: var(--w);
+  }
+}
+
+/* ═══════════════════════════════════════════════════════
+   SECTION OVERLAY BASE
+   ═══════════════════════════════════════════════════════ */
+.sectionOverlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  z-index: 10;
+  pointer-events: none;
+  transition: opacity 0.3s ease;
+}
+
+/* ═══════════════════════════════════════════════════════
+   FORM INPUT STYLES — AUTH PAGES
+   ═══════════════════════════════════════════════════════ */
+.g-input {
+  background: rgba(26, 24, 0, 0.5);
+  border: 1px solid rgba(201, 168, 76, 0.15);
+  color: var(--g-cream);
+  border-radius: 8px;
+  outline: none;
+  transition: border-color 0.2s, background 0.2s;
+  width: 100%;
+  padding: 12px 16px 12px 44px;
+  font-size: 14px;
+  font-family: var(--font-body);
+}
+
+.g-input:focus {
+  border-color: rgba(201, 168, 76, 0.55);
+  background: rgba(0, 0, 0, 0.35);
+}
+
+.g-input::placeholder {
+  color: var(--g-muted);
+}
+
+.g-input:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* Select has no left icon so different padding */
+.g-select {
+  padding-left: 16px;
+}
+
+/* ═══════════════════════════════════════════════════════
+   UTILITY
+   ═══════════════════════════════════════════════════════ */
+.pointer-all {
+  pointer-events: all;
+}
+
+.heroOutlineText {
+  -webkit-text-stroke: 2px var(--tungsten);
+  color: transparent !important;
+}
+
+/* ═══════════════════════════════════════════════════════
+   SCROLL REVEAL ANIMATIONS
+   ═══════════════════════════════════════════════════════ */
+.reveal {
+  opacity: 0;
+  transform: translateY(30px);
+  transition: opacity 0.8s cubic-bezier(0.2, 1, 0.3, 1), transform 0.8s cubic-bezier(0.2, 1, 0.3, 1);
+}
+
+.reveal.active {
+  opacity: 1;
+  transform: translateY(0);
 }
